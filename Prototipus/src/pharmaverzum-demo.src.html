@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmaverzum – kattintható demó</title>
+<style>
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:400 700;font-display:swap;src:url(data:font/woff2;base64,{{FONT_LATINEXT}}) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:400 700;font-display:swap;src:url(data:font/woff2;base64,{{FONT_LATIN}}) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --navy:#001f69;--blue:#0073a5;--sky:#009bdc;--sky-2:#dcf1fa;--sky-3:#eff8fc;--green:#75ca52;--green-d:#3f8f22;
+  --ink:#2c2c2c;--muted:#687378;--line:#d7e3ea;--bg:#f4f8fb;--white:#fff;--warn:#b45309;--warn-bg:#fff4e0;--red:#b42318;--red-bg:#fdecea;
+  --partial:#f2b632;--radius:12px;--shadow:0 1px 2px rgba(0,31,105,.06),0 4px 16px rgba(0,31,105,.06);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.full{grid-column:1/-1}
+html,body{margin:0}
+body{font-family:Montserrat,"Segoe UI",Arial,sans-serif;font-size:14.5px;line-height:1.5;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0 0 .5em;line-height:1.25;color:var(--navy)}
+h1{font-size:1.6rem;font-weight:700}h2{font-size:1.2rem;font-weight:700}h3{font-size:1.02rem;font-weight:700}h4{font-size:.95rem;font-weight:600}
+p{margin:0 0 .8em}
+.muted{color:var(--muted)}.small{font-size:.85rem}.tiny{font-size:.76rem}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+
+/* header */
+.top{position:sticky;top:0;z-index:30;background:var(--white);border-bottom:1px solid var(--line);height:64px;display:flex;align-items:center;gap:16px;padding:0 20px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;min-width:0}
+.brand img{height:30px;width:auto;display:block}
+.brand .prod{border-left:1px solid var(--line);padding-left:14px;font-weight:700;color:var(--blue);font-size:1.05rem;letter-spacing:.01em;white-space:nowrap}
+.top .sp{flex:1}
+.rolepill{display:inline-flex;align-items:center;gap:6px;background:var(--sky-3);border:1px solid var(--sky-2);color:var(--navy);border-radius:999px;padding:5px 12px;font-weight:600;font-size:.85rem;white-space:nowrap}
+.iconbtn{position:relative;border:1px solid var(--line);background:var(--white);border-radius:10px;height:38px;min-width:38px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 10px;gap:6px}
+.iconbtn:hover{background:var(--sky-3)}
+.badge{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border-radius:999px;font-size:.7rem;font-weight:700;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.who{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--navy);white-space:nowrap}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--sky-2);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;flex:none}
+.avatar.lg{width:56px;height:56px;font-size:1.1rem}
+
+/* layout */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 64px)}
+.side{background:var(--white);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
+.side .sec{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:14px 10px 6px}
+.side a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:500}
+.side a:hover{background:var(--sky-3)}
+.side a.on{background:var(--navy);color:#fff}
+.side a .cnt{margin-left:auto;background:var(--red);color:#fff;border-radius:999px;font-size:.7rem;padding:0 7px;font-weight:700}
+.side a.on .cnt{background:#fff;color:var(--navy)}
+.side svg{width:18px;height:18px;flex:none}
+.mobnav{display:none}
+main{padding:26px 30px 90px;min-width:0}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.page-head p{margin:0}
+.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* components */
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.card+.card{margin-top:14px}
+.grid>.card+.card,.feat>.card+.card{margin-top:0}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{padding:16px 18px}.kpi .v{font-size:1.7rem;font-weight:700;color:var(--navy);line-height:1.1}.kpi .l{color:var(--muted);font-size:.84rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;border:1px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;padding:9px 16px;cursor:pointer;text-decoration:none;min-height:40px;white-space:nowrap}
+.btn:hover{background:#005f88}
+.btn.sec{background:var(--white);color:var(--blue)}
+.btn.sec:hover{background:var(--sky-3)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--blue)}
+.btn.ghost:hover{background:var(--sky-3)}
+.btn.green{background:var(--green-d);border-color:var(--green-d)}
+.btn.green:hover{background:#357a1c}
+.btn.danger{background:var(--white);color:var(--red);border-color:#f0b4ad}
+.btn.danger:hover{background:var(--red-bg)}
+.btn.sm{min-height:32px;padding:5px 11px;font-size:.85rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:.76rem;font-weight:600;background:var(--sky-3);color:var(--navy);border:1px solid var(--sky-2);white-space:nowrap}
+.tag.green{background:#ecf8e6;color:var(--green-d);border-color:#cdebbd}
+.tag.warn{background:var(--warn-bg);color:var(--warn);border-color:#f6d9a8}
+.tag.red{background:var(--red-bg);color:var(--red);border-color:#f5c2bc}
+.tag.grey{background:#f1f3f5;color:#555;border-color:#e1e5e8}
+.stars{color:#e8a317;letter-spacing:1px;white-space:nowrap}
+.stars .off{color:#cfd8de}
+.note{background:var(--sky-3);border:1px solid var(--sky-2);border-radius:10px;padding:10px 14px;font-size:.88rem}
+.note.warn{background:var(--warn-bg);border-color:#f6d9a8}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--navy);border-bottom-color:var(--sky)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.tablewrap{overflow-x:auto}
+.list>*+*{border-top:1px solid var(--line)}
+.li{padding:12px 0;display:flex;gap:12px;align-items:center}
+.li .grow{flex:1;min-width:0}
+
+/* forms */
+.form{display:grid;gap:14px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field.full{grid-column:1/-1}
+.lab{font-size:.83rem;font-weight:600;color:var(--navy)}
+.req{color:var(--red)}
+input[type=text],input[type=tel],input[type=email],input[type=number],input[type=date],input[type=time],input[type=search],select,textarea{border:1px solid #b9c9d3;border-radius:8px;padding:8px 10px;background:#fff;min-height:40px;width:100%}
+textarea{min-height:100px;resize:vertical}
+input[readonly]{background:#f3f6f8;color:var(--muted)}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;cursor:pointer}
+.check input{margin-top:3px;width:17px;height:17px;accent-color:var(--blue)}
+.fsec{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
+.fsec>h3{margin-bottom:12px}
+.err{color:var(--red);font-size:.8rem}
+.seg{display:inline-flex;border:1px solid #b9c9d3;border-radius:9px;overflow:hidden;flex-wrap:wrap}
+.seg label{padding:7px 12px;cursor:pointer;font-weight:600;font-size:.86rem;border-right:1px solid #d5e0e6}
+.seg label:last-child{border-right:0}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none;left:0;top:0}
+.seg label:has(input:checked){background:var(--navy);color:#fff}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600}
+.switch input{appearance:none;width:42px;height:24px;border-radius:999px;background:#c5d2da;position:relative;cursor:pointer;flex:none;transition:.15s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.switch input:checked{background:var(--green-d)}
+.switch input:checked::after{left:21px}
+
+/* calendar */
+.calhead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.calhead h2{margin:0;min-width:170px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dow{font-size:.72rem;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:center;padding:4px 0}
+.day{min-height:92px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:5px 6px;cursor:pointer;display:flex;flex-direction:column;gap:3px;text-align:left;position:relative;overflow:hidden}
+.day:hover{border-color:var(--sky)}
+.day.out{background:transparent;border-style:dashed;opacity:.45;cursor:default}
+.day.past{background:#f6f8f9}
+.day.wk{background:#fbfcfd}
+.day.hol .dn{color:var(--red)}
+.day.sel{outline:3px solid var(--sky);outline-offset:-1px;border-color:var(--sky)}
+.day .dn{font-weight:700;font-size:.82rem;color:var(--navy)}
+.day.today .dn{background:var(--navy);color:#fff;border-radius:6px;padding:0 6px;align-self:flex-start}
+.chip{font-size:.7rem;font-weight:600;border-radius:5px;padding:1px 5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-av{background:#e5f4ff;color:#00507a;border:1px solid #b9e0f5}
+.c-need{background:#fff;color:var(--navy);border:1px dashed var(--navy)}
+.c-pend{background:var(--warn-bg);color:var(--warn);border:1px solid #f6d9a8}
+.c-book{background:#ecf8e6;color:var(--green-d);border:1px solid #cdebbd}
+.c-cnt{background:var(--sky-3);color:var(--blue);border:1px solid var(--sky-2)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:10px}
+.legend span{display:inline-flex;gap:5px;align-items:center}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.split{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(330px,1fr);gap:16px;align-items:start}
+.sticky{position:sticky;top:84px}
+
+/* candidates */
+.cand{border:1px solid var(--line);border-radius:11px;padding:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px}
+.cand+.cand{margin-top:10px}
+.cand.partial{border-left:4px solid var(--partial)}
+.cand.full{border-left:4px solid var(--green)}
+.cand .meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.82rem;color:var(--muted)}
+.cand .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* map */
+.map{width:100%;height:auto;display:block}
+.map path{fill:#eef4f7;stroke:#7ea6bb;stroke-width:1.1;cursor:pointer;transition:fill .12s}
+.map path:hover{fill:var(--sky-2)}
+.map path.on{fill:var(--sky);stroke:var(--navy)}
+.map path.part{fill:#8fd3f2}
+.map text{font-size:12.5px;font-weight:600;fill:var(--navy);pointer-events:none;text-anchor:middle}
+.map path.on+text,.map .lbl-on{fill:#fff}
+.map .bp{cursor:pointer}
+.map .bp circle{fill:#fff;stroke:var(--navy);stroke-width:2}
+.map .bp.on circle{fill:var(--navy)}
+.map .bp text{font-size:11px;fill:var(--navy)}
+.map .bp.on text{fill:#fff}
+.map.heat path{cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chipbtn{border:1px solid #b9c9d3;background:#fff;border-radius:999px;padding:4px 11px;font-size:.82rem;cursor:pointer;font-weight:500}
+.chipbtn.on{background:var(--navy);border-color:var(--navy);color:#fff}
+
+/* modal, toast, tour */
+.modal-bg{position:fixed;inset:0;background:rgba(0,20,60,.45);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;overflow:auto}
+.modal{background:#fff;border-radius:14px;max-width:560px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:22px}
+.modal.wide{max-width:820px}
+.modal .mh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.modal .mf{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.x{border:0;background:none;font-size:1.4rem;line-height:1;cursor:pointer;color:var(--muted);padding:2px 6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:10px;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.2);font-weight:500;max-width:90vw}
+.notifs{position:absolute;right:20px;top:58px;width:min(380px,92vw);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,31,105,.18);z-index:50;max-height:70vh;overflow:auto}
+.notifs .n{padding:11px 14px;border-bottom:1px solid var(--line);font-size:.88rem;cursor:pointer}
+.notifs .n:hover{background:var(--sky-3)}
+.notifs .n.unread{border-left:3px solid var(--sky)}
+.tour{position:fixed;right:18px;bottom:18px;z-index:40;width:min(360px,calc(100vw - 36px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,31,105,.2)}
+.tour .th{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--navy);color:#fff;border-radius:14px 14px 0 0;cursor:pointer}
+.tour.closed .th{border-radius:14px}
+.tour .tb{padding:10px 12px;max-height:56vh;overflow:auto}
+.tour ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.tour li{counter-increment:s;display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:7px 4px;border-bottom:1px solid #eef2f4;font-size:.84rem}
+.tour li::before{content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--sky-2);color:var(--navy);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.75rem}
+.tour li.done::before{content:"✓";background:var(--green-d);color:#fff}
+.tour li button{border:0;background:none;color:var(--blue);font-weight:600;padding:0;cursor:pointer;text-align:left}
+
+/* login / landing */
+.hero{background:linear-gradient(120deg,var(--navy),#00418c 55%,var(--blue));color:#fff;border-radius:18px;padding:38px 36px;position:relative;overflow:hidden}
+.hero h1{color:#fff;font-size:2rem;max-width:20ch}
+.hero p{max-width:60ch;color:#dcecff}
+.hero .dots{position:absolute;right:-30px;top:-30px;opacity:.18}
+.rolecards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.rolecard{background:#fff;color:var(--ink);border-radius:14px;padding:20px;border:2px solid transparent;cursor:pointer;text-align:left}
+.rolecard:hover{border-color:var(--sky)}
+.rolecard h3{font-size:1.1rem}
+.rolecard ul{margin:8px 0 14px;padding-left:18px;color:var(--muted);font-size:.88rem}
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.feat .card h3{display:flex;gap:8px;align-items:center}
+.profile-card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;max-width:440px}
+.profile-card .pc-h{background:var(--navy);color:#fff;padding:16px 18px;display:flex;gap:12px;align-items:center}
+.profile-card .pc-h h3{color:#fff;margin:0}
+.profile-card .pc-b{padding:14px 18px;font-size:.9rem}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:.88rem}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600}
+.thread{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding:4px}
+.msg{max-width:78%;padding:8px 12px;border-radius:12px;background:#f0f4f7;font-size:.9rem}
+.msg.me{align-self:flex-end;background:var(--sky-2)}
+.msg .t{font-size:.7rem;color:var(--muted);margin-top:2px}
+.lst-card{display:flex;flex-direction:column;gap:8px}
+.lst-card .price{font-weight:700;color:var(--navy);font-size:1.05rem}
+.img-ph{height:120px;border-radius:9px;background:linear-gradient(135deg,var(--sky-2),#f5fbfe);display:flex;align-items:center;justify-content:center;color:var(--blue)}
+.img-ph svg{width:40px;height:40px;opacity:.6}
+
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}.sticky{position:static}}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{display:none}
+  .mobnav{display:block;padding:10px 16px 0}
+  main{padding:16px 16px 100px}
+  .g2,.g3,.fgrid,.rolecards{grid-template-columns:minmax(0,1fr)}
+  .top{padding:0 12px;gap:8px}
+  .brand .prod{display:none}
+  .who .nm,.rolepill{display:none}
+  .day{min-height:64px;padding:3px}
+  .chip{font-size:.6rem;padding:0 3px}
+  .hero{padding:26px 20px}.hero h1{font-size:1.5rem}
+}
+@media (max-width:520px){.g4,.feat{grid-template-columns:minmax(0,1fr)}.cal{gap:2px}.day .chip:nth-of-type(n+3){display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ============================================================
+   Pharmaverzum – kattintható demó (kitalált adatokkal)
+   ============================================================ */
+const LOGO = "{{LOGO}}";
+const MAP = {{MAP}};
+const LS_KEY = "pharmaverzum-demo-v1";
+const TODAY = "2026-11-28";
+
+/* ---------- alapadatok ---------- */
+const BP_DISTRICTS = ["I.","II.","III.","IV.","V.","VI.","VII.","VIII.","IX.","X.","XI.","XII.","XIII.","XIV.","XV.","XVI.","XVII.","XVIII.","XIX.","XX.","XXI.","XXII.","XXIII."];
+const CITIES = {
+  "Budapest": BP_DISTRICTS,
+  "Pest":["Budaörs","Érd","Szentendre","Gödöllő","Vác","Cegléd","Dunakeszi","Szigetszentmiklós"],
+  "Fejér":["Székesfehérvár","Dunaújváros","Bicske","Mór"],
+  "Győr-Moson-Sopron":["Győr","Sopron","Mosonmagyaróvár","Csorna"],
+  "Hajdú-Bihar":["Debrecen","Hajdúböszörmény","Hajdúszoboszló","Berettyóújfalu"],
+  "Borsod-Abaúj-Zemplén":["Miskolc","Kazincbarcika","Ózd","Tiszaújváros"],
+  "Csongrád-Csanád":["Szeged","Hódmezővásárhely","Makó","Szentes"],
+  "Baranya":["Pécs","Komló","Mohács","Szigetvár"],
+  "Bács-Kiskun":["Kecskemét","Baja","Kiskunfélegyháza","Kalocsa"],
+  "Békés":["Békéscsaba","Gyula","Orosháza","Szarvas"],
+  "Heves":["Eger","Gyöngyös","Hatvan","Füzesabony"],
+  "Jász-Nagykun-Szolnok":["Szolnok","Jászberény","Törökszentmiklós","Karcag"],
+  "Komárom-Esztergom":["Tatabánya","Esztergom","Komárom","Tata"],
+  "Nógrád":["Salgótarján","Balassagyarmat","Bátonyterenye","Pásztó"],
+  "Somogy":["Kaposvár","Siófok","Marcali","Barcs"],
+  "Szabolcs-Szatmár-Bereg":["Nyíregyháza","Mátészalka","Kisvárda","Nyírbátor"],
+  "Tolna":["Szekszárd","Paks","Dombóvár","Bonyhád"],
+  "Vas":["Szombathely","Sárvár","Körmend","Kőszeg"],
+  "Veszprém":["Veszprém","Pápa","Ajka","Balatonfüred"],
+  "Zala":["Zalaegerszeg","Nagykanizsa","Keszthely","Lenti"]
+};
+const COUNTIES = ["Budapest", ...Object.keys(CITIES).filter(c=>c!=="Budapest").sort((a,b)=>a.localeCompare(b,"hu"))];
+/* Hungaropharma-partnerpatikák becsült száma megyénként (névjegyküldéshez, kitalált) */
+const PARTNERS = {"Budapest":214,"Pest":138,"Fejér":52,"Győr-Moson-Sopron":58,"Hajdú-Bihar":66,"Borsod-Abaúj-Zemplén":84,"Csongrád-Csanád":54,"Baranya":48,"Bács-Kiskun":62,"Békés":44,"Heves":36,"Jász-Nagykun-Szolnok":46,"Komárom-Esztergom":38,"Nógrád":24,"Somogy":40,"Szabolcs-Szatmár-Bereg":70,"Tolna":28,"Vas":32,"Veszprém":42,"Zala":36};
+const SLOTS = {
+  DE:{label:"Délelőtt",short:"DE",from:8,to:13},
+  DU:{label:"Délután",short:"DU",from:13,to:20},
+  EN:{label:"Egész nap",short:"Egész nap",from:8,to:20},
+  UG:{label:"Ügyelet",short:"Ügyelet",from:20,to:32}
+};
+const EMPLOY = {szamlas:"Számlás (KFT / egyéni vállalkozó)", egyszerusitett:"Egyszerűsített foglalkoztatás"};
+const EMPLOY_SHORT = {szamlas:"Számlás", egyszerusitett:"Egyszerűsített fogl."};
+const PH_TYPES = ["Közforgalmú gyógyszertár","Fiókgyógyszertár","Kézigyógyszertár"];
+const AD_CATS = {butor:"Bútor és berendezés", eszkoz:"Eszköz és gép", szolg:"Szolgáltatás", egyeb:"Egyéb"};
+const JOB_TITLES = ["Gyógyszerész","Gyógyszertár-vezető gyógyszerész","Vezető-helyettes gyógyszerész"];
+const HOLIDAYS = ["2026-12-24","2026-12-25","2026-12-26","2027-01-01"];
+const MONTHS = ["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];
+const MONTHS_S = ["jan.","febr.","márc.","ápr.","máj.","jún.","júl.","aug.","szept.","okt.","nov.","dec."];
+const DOW = ["vasárnap","hétfő","kedd","szerda","csütörtök","péntek","szombat"];
+const DOW_S = ["H","K","Sze","Cs","P","Szo","V"];
+
+/* ---------- segédfüggvények ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = sel => document.querySelector(sel);
+const uid = p => p + Math.random().toString(36).slice(2,8);
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
+const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return ymd(d); };
+const fmtDate = (s, withDow=true) => { const d = parse(s); return d.getFullYear()+". "+MONTHS_S[d.getMonth()]+" "+d.getDate()+"."+(withDow?", "+DOW[d.getDay()]:""); };
+const fmtShort = s => { const d = parse(s); return MONTHS_S[d.getMonth()]+" "+d.getDate()+"."; };
+const ft = n => (n==null||n==="") ? "" : Number(n).toLocaleString("hu-HU").replace(/ /g," ")+" Ft";
+const mft = n => { n=Number(n); return n>=1e6 ? (Math.round(n/1e5)/10).toLocaleString("hu-HU")+" M Ft" : ft(n); };
+const hstr = h => { const hh = Math.floor(h)%24, mm = Math.round((h%1)*60); return pad(hh)+":"+pad(mm); };
+const tnum = s => { if(!s) return null; const [h,m] = s.split(":").map(Number); return h + m/60; };
+const initials = n => n.replace(/^Dr\.\s*/,"").split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const nowTs = () => new Date().toISOString();
+const ago = ts => { const d = new Date(ts); return d.toLocaleDateString("hu-HU",{month:"short",day:"numeric"})+" "+d.toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"}); };
+function rng(seed){ let s = seed>>>0; return () => (s = (s*1664525 + 1013904223)>>>0) / 4294967296; }
+function stars(v, n){ if(!v) return '<span class="muted small">Még nincs értékelés</span>'; const r=Math.round(v); return '<span class="stars" aria-label="'+v.toFixed(1)+' csillag">'+"★".repeat(r)+'<span class="off">'+"★".repeat(5-r)+'</span></span> <b>'+v.toFixed(1)+'</b>'+(n!=null?' <span class="muted small">('+n+')</span>':''); }
+function slotTimes(x){ const s = SLOTS[x.type]; return { from: x.from ?? s.from, to: x.to ?? s.to }; }
+function slotLabel(x){ const t = slotTimes(x); return SLOTS[x.type].label + " · " + hstr(t.from)+"–"+hstr(t.to); }
+function slotHours(x){ const t = slotTimes(x); return t.to - t.from; }
+function placeStr(o){ return o.county==="Budapest" ? "Budapest "+(o.district||"") : (o.city ? o.city+", "+o.county+" m." : o.county+" megye"); }
+
+/* ---------- ikonok ---------- */
+const I = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  map:'<path d="M9 4l6 2 6-2v16l-6 2-6-2-6 2V6z"/><path d="M9 4v16M15 6v16"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.5c2.5.2 4.4 1.8 5 4.5"/>',
+  check:'<path d="M4 12.5l5 5L20 6.5"/>',
+  brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+  shop:'<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/>',
+  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.4 4.2-6.5 8-6.5s7 2.1 8 6.5"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>',
+  card:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14 10h5M14 13h4"/>',
+  inbox:'<path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5"/>',
+  logout:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+  swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2C10.7 21 3 13.3 3 5a2 2 0 0 1 2-2z"/>',
+  img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l6-5 4 3 3-2 5 4"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  reset:'<path d="M4 4v6h6M20 20v-6h-6"/><path d="M5.6 15A8 8 0 0 0 20 14M18.4 9A8 8 0 0 0 4 10"/>'
+};
+const ic = (n, s=18) => '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[n]+'</svg>';
+
+/* ============================================================
+   Mintaadatok (kitalált szereplők)
+   ============================================================ */
+function seed(){
+  const pharmacies = [
+    {id:"ph1",name:"Szent Anna Gyógyszertár",county:"Budapest",district:"XI.",address:"1114 Budapest, Bartók Béla út 61.",type:PH_TYPES[0],contact:"Dr. Fekete Judit",phone:"+36 1 555 0101",email:"szentanna@example.hu",registered:true},
+    {id:"ph2",name:"Kígyó Patika",county:"Pest",city:"Budaörs",address:"2040 Budaörs, Szabadság út 12.",type:PH_TYPES[0],contact:"Dr. Lengyel Tamás",phone:"+36 23 555 0102",email:"kigyo@example.hu",registered:true},
+    {id:"ph3",name:"Aranyeső Patika",county:"Pest",city:"Érd",address:"2030 Érd, Budai út 8.",type:PH_TYPES[0],contact:"Dr. Rác Edit",phone:"+36 23 555 0103",email:"aranyeso@example.hu",registered:true},
+    {id:"ph4",name:"Remény Gyógyszertár",county:"Budapest",district:"XIII.",address:"1133 Budapest, Váci út 70.",type:PH_TYPES[0],contact:"Dr. Bodnár Gergely",phone:"+36 1 555 0104",email:"remeny@example.hu",registered:true},
+    {id:"ph5",name:"Zöldkereszt Patika",county:"Budapest",district:"VIII.",address:"1085 Budapest, József krt. 30.",type:PH_TYPES[0],contact:"Dr. Simon Petra",phone:"+36 1 555 0105",email:"zoldkereszt@example.hu",registered:true},
+    {id:"ph6",name:"Kamilla Patika",county:"Pest",city:"Szentendre",address:"2000 Szentendre, Dumtsa J. u. 5.",type:PH_TYPES[1],contact:"Dr. Kerekes Anna",phone:"+36 26 555 0106",email:"kamilla@example.hu",registered:true},
+    {id:"ph7",name:"Hársfa Gyógyszertár",county:"Pest",city:"Gödöllő",address:"2100 Gödöllő, Kossuth L. u. 3.",type:PH_TYPES[0],contact:"Dr. Pintér Zsolt",phone:"+36 28 555 0107",email:"harsfa@example.hu",registered:true},
+    {id:"ph8",name:"Platán Patika",county:"Fejér",city:"Székesfehérvár",address:"8000 Székesfehérvár, Palotai út 4.",type:PH_TYPES[0],contact:"Dr. Gulyás Márta",phone:"+36 22 555 0108",email:"platan@example.hu",registered:true},
+    {id:"ph9",name:"Napfény Gyógyszertár",county:"Hajdú-Bihar",city:"Debrecen",address:"4025 Debrecen, Piac u. 20.",type:PH_TYPES[0],contact:"Dr. Balogh István",phone:"+36 52 555 0109",email:"napfeny@example.hu",registered:true},
+    {id:"ph10",name:"Rábaparti Patika",county:"Győr-Moson-Sopron",city:"Győr",address:"9021 Győr, Baross G. út 9.",type:PH_TYPES[0],contact:"Dr. Takács Lívia",phone:"+36 96 555 0110",email:"rabaparti@example.hu",registered:true},
+    {id:"ph11",name:"Levendula Patika",county:"Csongrád-Csanád",city:"Szeged",address:"6720 Szeged, Kárász u. 2.",type:PH_TYPES[0],contact:"Dr. Fodor Kinga",phone:"+36 62 555 0111",email:"levendula@example.hu",registered:true},
+    {id:"ph12",name:"Tölgyfa Gyógyszertár",county:"Baranya",city:"Pécs",address:"7621 Pécs, Király u. 15.",type:PH_TYPES[0],contact:"Dr. Mészáros Ákos",phone:"+36 72 555 0112",email:"tolgyfa@example.hu",registered:true},
+    {id:"ph13",name:"Csillagvirág Patika",county:"Bács-Kiskun",city:"Kecskemét",address:"6000 Kecskemét, Rákóczi út 6.",type:PH_TYPES[1],contact:"Dr. Szilágyi Bea",phone:"+36 76 555 0113",email:"csillagvirag@example.hu",registered:true},
+    {id:"ph14",name:"Szívhang Patika",county:"Budapest",district:"XII.",address:"1122 Budapest, Városmajor u. 40.",type:PH_TYPES[0],contact:"Dr. Oláh Benedek",phone:"+36 1 555 0114",email:"szivhang@example.hu",registered:true}
+  ];
+  const P = (id,name,phone,area,rate,employ,bio,extra={}) => ({id,name,phone,email:id+"@example.hu",locum:true,openToJob:false,area,rate,employ,bio,years:extra.years||8,basePoints:extra.points||0,cardSentAt:null,...extra});
+  const pharmacists = [
+    P("me","Dr. Kovács Eszter","+36 30 555 2001",{"Budapest":["XI.","XII.","XXII."]},6500,"szamlas","Tizenkét éve dolgozom közforgalmú gyógyszertárban, hat éve vállalok helyettesítést Budán. Pontos, megbízható, a vényfeldolgozó rendszereket magabiztosan használom.",{years:12,points:640,openToJob:true}),
+    P("p2","Dr. Szabó Péter","+36 30 555 2002",{"Budapest":[]},7000,"szamlas","Egész Budapesten vállalok helyettesítést, ügyeletet is.",{years:15,points:1120}),
+    P("p3","Dr. Tóth Anna","+36 20 555 2003",{"Budapest":["XI.","XII.","I.","II."],"Pest":["Budaörs","Érd"]},null,"egyszerusitett","Délutánonként és hétvégén vállalok helyettesítést Budán és Budaörsön.",{years:5,points:310}),
+    P("p4","Dr. Horváth Bence","+36 70 555 2004",{"Budapest":[],"Pest":[]},5800,"egyszerusitett","Fiatal gyógyszerész, rugalmas időbeosztással.",{years:2,points:150,openToJob:true}),
+    P("p5","Dr. Nagy Réka","+36 30 555 2005",{"Budapest":["V.","VI.","VII.","VIII."]},6800,"szamlas","Belvárosi patikákban helyettesítek, angolul és németül is beszélek.",{years:9,points:520}),
+    P("p6","Dr. Varga Zoltán","+36 20 555 2006",{"Győr-Moson-Sopron":[]},6200,"szamlas","Győr és környéke.",{years:20,points:890}),
+    P("p7","Dr. Kiss Dóra","+36 30 555 2007",{"Hajdú-Bihar":["Debrecen","Hajdúszoboszló"]},null,"szamlas","Debrecenben és Hajdúszoboszlón vállalok helyettesítést.",{years:7,points:405,openToJob:true}),
+    P("p8","Dr. Molnár Ádám","+36 70 555 2008",{"Budapest":["XI.","XXII."],"Fejér":[]},6000,"egyszerusitett","Dél-Buda és Fejér megye, hétvégi ügyeletet is vállalok.",{years:6,points:280}),
+    P("p9","Dr. Farkas Lilla","+36 20 555 2009",{"Pest":["Gödöllő","Vác","Dunakeszi"]},6400,"szamlas","Pest megye északi része.",{years:10,points:600})
+  ];
+  // elérhetőségek: dec. 1. – jan. 31.
+  const avail = {};
+  const types = ["DE","DU","EN","EN","DU","DE","UG"];
+  pharmacists.forEach((p,i)=>{
+    const r = rng(1000+i*77); avail[p.id] = {};
+    if(p.id==="me") return;
+    for(let d="2026-12-01"; d<="2027-01-31"; d=addDays(d,1)){
+      if(r()<0.38) avail[p.id][d] = {type: types[Math.floor(r()*types.length)]};
+    }
+  });
+  // a bemutatóhoz: dec. 15. (kedd) vegyes egyezések Budán
+  avail.p2["2026-12-15"] = {type:"EN"};
+  avail.p3["2026-12-15"] = {type:"DU", from:14, to:19};
+  avail.p4["2026-12-15"] = {type:"DE"};
+  avail.p8["2026-12-15"] = {type:"UG"};
+  avail.p5["2026-12-15"] = {type:"EN"};
+  // saját (Dr. Kovács Eszter) kiinduló elérhetőség
+  ["2026-12-03","2026-12-04","2026-12-10","2026-12-11","2026-12-17","2026-12-18"].forEach((d,i)=> avail.me[d] = {type: i%2 ? "DU":"EN"});
+
+  const needs = [
+    {id:"n1",pharmacyId:"ph1",date:"2026-12-05",type:"DE"},
+    {id:"n2",pharmacyId:"ph1",date:"2026-12-10",type:"EN"},
+    {id:"n3",pharmacyId:"ph1",date:"2026-11-20",type:"EN"},
+    {id:"n4",pharmacyId:"ph2",date:"2026-12-18",type:"DU"},
+    {id:"n5",pharmacyId:"ph14",date:"2026-11-14",type:"EN"},
+    {id:"n6",pharmacyId:"ph1",date:"2026-12-22",type:"DU"}
+  ];
+  const requests = [
+    {id:"r1",needId:"n1",pharmacistId:"p2",status:"elfogadva",ts:"2026-11-20T09:12:00"},
+    {id:"r2",needId:"n2",pharmacistId:"p8",status:"függő",ts:"2026-11-26T14:30:00"},
+    {id:"r3",needId:"n3",pharmacistId:"p3",status:"elfogadva",ts:"2026-11-10T10:00:00"},
+    {id:"r4",needId:"n4",pharmacistId:"me",status:"függő",ts:"2026-11-27T08:45:00"},
+    {id:"r5",needId:"n5",pharmacistId:"me",status:"elfogadva",ts:"2026-11-02T11:20:00"}
+  ];
+  avail.p2["2026-12-05"] = {type:"EN"}; avail.p8["2026-12-10"] = {type:"EN"}; avail.me["2026-12-18"] = {type:"EN"};
+  const bookings = [
+    {id:"b1",needId:"n1",requestId:"r1",pharmacyId:"ph1",pharmacistId:"p2",date:"2026-12-05",type:"DE",status:"visszaigazolt"},
+    {id:"b2",needId:"n3",requestId:"r3",pharmacyId:"ph1",pharmacistId:"p3",date:"2026-11-20",type:"EN",status:"visszaigazolt"},
+    {id:"b3",needId:"n5",requestId:"r5",pharmacyId:"ph14",pharmacistId:"me",date:"2026-11-14",type:"EN",status:"visszaigazolt"}
+  ];
+  const reviews = [
+    {id:"rv1",bookingId:null,fromRole:"pharmacy",fromId:"ph4",toRole:"pharmacist",toId:"me",stars:5,text:"Pontos, alapos, a betegekkel nagyon türelmes. Bármikor hívjuk újra.",ts:"2026-10-03T12:00:00"},
+    {id:"rv2",bookingId:null,fromRole:"pharmacy",fromId:"ph5",toRole:"pharmacist",toId:"me",stars:5,text:"Gördülékeny együttműködés.",ts:"2026-09-12T12:00:00"},
+    {id:"rv3",bookingId:null,fromRole:"pharmacy",fromId:"ph1",toRole:"pharmacist",toId:"p2",stars:5,text:"Nagy tapasztalat, önállóan dolgozik.",ts:"2026-10-20T12:00:00"},
+    {id:"rv4",bookingId:null,fromRole:"pharmacy",fromId:"ph4",toRole:"pharmacist",toId:"p2",stars:4,text:"Rendben volt minden.",ts:"2026-08-20T12:00:00"},
+    {id:"rv5",bookingId:null,fromRole:"pharmacy",fromId:"ph2",toRole:"pharmacist",toId:"p3",stars:5,text:"Kedves és precíz.",ts:"2026-10-11T12:00:00"},
+    {id:"rv6",bookingId:null,fromRole:"pharmacy",fromId:"ph14",toRole:"pharmacist",toId:"p4",stars:4,text:"Gyorsan beletanult a rendszerünkbe.",ts:"2026-10-01T12:00:00"},
+    {id:"rv7",bookingId:null,fromRole:"pharmacy",fromId:"ph5",toRole:"pharmacist",toId:"p5",stars:5,text:"Kiváló.",ts:"2026-07-01T12:00:00"},
+    {id:"rv8",bookingId:null,fromRole:"pharmacy",fromId:"ph10",toRole:"pharmacist",toId:"p6",stars:5,text:"Megbízható, évek óta hívjuk.",ts:"2026-06-01T12:00:00"},
+    {id:"rv9",bookingId:null,fromRole:"pharmacy",fromId:"ph9",toRole:"pharmacist",toId:"p7",stars:4,text:"Jól dolgozott.",ts:"2026-05-01T12:00:00"},
+    {id:"rv10",bookingId:null,fromRole:"pharmacy",fromId:"ph8",toRole:"pharmacist",toId:"p8",stars:3,text:"Kicsit késett, de rendben.",ts:"2026-09-01T12:00:00"},
+    {id:"rv11",bookingId:null,fromRole:"pharmacy",fromId:"ph7",toRole:"pharmacist",toId:"p9",stars:5,text:"Nagyon jó!",ts:"2026-09-21T12:00:00"},
+    {id:"rv12",bookingId:null,fromRole:"pharmacist",fromId:"p2",toRole:"pharmacy",toId:"ph1",stars:5,text:"Jól szervezett patika, kedves csapat.",ts:"2026-10-21T12:00:00"}
+  ];
+  const jobs = [
+    {id:"j1",pharmacyId:"ph4",title:JOB_TITLES[0],county:"Budapest",district:"XIII.",hours:40,salary:"850 000 – 950 000 Ft bruttó",start:"2027-01-15",desc:"Forgalmas, megújult közforgalmú gyógyszertárunkba keresünk gyógyszerész kollégát teljes munkaidőben. Kétműszakos beosztás, szombatonként rotációban.",created:"2026-11-18",applicants:[]},
+    {id:"j2",pharmacyId:"ph2",title:JOB_TITLES[1],county:"Pest",city:"Budaörs",hours:40,salary:"",start:"2027-02-01",desc:"Szakmai vezetőt keresünk hosszú távra. Szakgyógyszerészi képesítés előny.",created:"2026-11-12",applicants:["p4"]},
+    {id:"j3",pharmacyId:"ph9",title:JOB_TITLES[0],county:"Hajdú-Bihar",city:"Debrecen",hours:30,salary:"620 000 Ft bruttó",start:"2026-12-15",desc:"Részmunkaidős gyógyszerészi állás a belvárosban.",created:"2026-11-20",applicants:[]},
+    {id:"j4",pharmacyId:"ph10",title:JOB_TITLES[2],county:"Győr-Moson-Sopron",city:"Győr",hours:40,salary:"900 000 Ft-tól",start:"2027-01-03",desc:"Vezető-helyettes gyógyszerészt keresünk családias csapatba.",created:"2026-11-08",applicants:[]},
+    {id:"j5",pharmacyId:"ph14",title:JOB_TITLES[0],county:"Budapest",district:"XII.",hours:40,salary:"",start:"2027-01-01",desc:"Hegyvidéki patikánkba keresünk gyógyszerészt. Rugalmas kezdés.",created:"2026-11-24",applicants:[]},
+    {id:"j6",pharmacyId:"ph1",title:JOB_TITLES[0],county:"Budapest",district:"XI.",hours:40,salary:"880 000 – 980 000 Ft bruttó",start:"2027-02-01",desc:"Bővülő csapatunkba keresünk gyógyszerészt teljes munkaidőben. Modern patikairányítási rendszer, támogató vezetés.",created:"2026-11-22",applicants:["p4"]}
+  ];
+  const sales = [
+    {id:"s1",owner:"ph8",title:"Jól bejáratott közforgalmú patika a belvárosban",kind:"Eladó",phType:PH_TYPES[0],county:"Fejér",city:"Székesfehérvár",district:"",zip:"8000",street:"",showExact:false,countyOnly:false,sqm:140,staff:7,hours:"H–P 8–19, Szo 8–13",revenue:24000000,price:180000000,negotiable:false,property:"berelt",rent:650000,propSqm:null,flat:false,handover:"2027-03-01",desc:"Harminc éve működő, stabil törzsvásárlói körrel rendelkező patika. Bérelt üzlethelyiség, hosszú távú bérleti szerződéssel. Négy gyógyszerész, három asszisztens.",contactName:"Dr. Gulyás Márta",phone:"+36 22 555 0108",email:"platan@example.hu",notifEmail:"",anonymous:false,images:3,status:"aktív",created:"2026-11-02",expires:"2027-01-25"},
+    {id:"s2",owner:"ph11",title:"Fiókgyógyszertár ingatlannal együtt",kind:"Eladó",phType:PH_TYPES[1],county:"Csongrád-Csanád",city:"",district:"",zip:"",street:"",showExact:false,countyOnly:true,sqm:80,staff:3,hours:"H–P 8–16",revenue:9500000,price:null,negotiable:true,property:"sajat",rent:null,propSqm:95,flat:true,handover:"",desc:"Saját tulajdonú ingatlanban működő fiókgyógyszertár, emeleti lakással. Az ár megegyezés szerint.",contactName:"",phone:"",email:"",notifEmail:"",anonymous:true,images:2,status:"aktív",created:"2026-11-15",expires:"2027-02-15"},
+    {id:"s3",owner:"ph5",title:"Budapesti patika forgalmas csomópontban",kind:"Eladó",phType:PH_TYPES[0],county:"Budapest",city:"",district:"VIII.",zip:"1085",street:"",showExact:false,countyOnly:false,sqm:110,staff:6,hours:"H–P 7–20, Szo–V 9–14",revenue:31000000,price:240000000,negotiable:false,property:"berelt",rent:900000,propSqm:null,flat:false,handover:"2027-06-01",desc:"Kiemelkedő forgalmú, metróállomás közeli patika. Felújított, modern berendezés.",contactName:"Dr. Simon Petra",phone:"+36 1 555 0105",email:"zoldkereszt@example.hu",notifEmail:"",anonymous:false,images:5,status:"aktív",created:"2026-11-20",expires:"2027-01-20"},
+    {id:"s4",owner:"ph12",title:"Kisvárosi patika nyugdíjba vonulás miatt",kind:"Eladó",phType:PH_TYPES[0],county:"Baranya",city:"Mohács",district:"",zip:"7700",street:"",showExact:false,countyOnly:false,sqm:90,staff:4,hours:"H–P 8–18, Szo 8–12",revenue:12500000,price:85000000,negotiable:false,property:"sajat",rent:null,propSqm:120,flat:false,handover:"2027-04-01",desc:"Stabil forgalmú, a település egyetlen patikája. Az ingatlan is megvásárolható.",contactName:"Dr. Mészáros Ákos",phone:"+36 72 555 0112",email:"tolgyfa@example.hu",notifEmail:"",anonymous:false,images:0,status:"aktív",created:"2026-10-28",expires:"2027-01-28"},
+    {id:"s5",owner:"ph7",title:"Pest megyei patika kiadó üzemeltetésre",kind:"Kiadó",phType:PH_TYPES[0],county:"Pest",city:"Vác",district:"",zip:"2600",street:"",showExact:false,countyOnly:false,sqm:100,staff:5,hours:"H–P 8–19",revenue:16000000,price:null,negotiable:true,property:"berelt",rent:480000,propSqm:null,flat:false,handover:"2027-01-15",desc:"Működő patika üzemeltetésre kiadó. Feltételek megegyezés szerint.",contactName:"Dr. Pintér Zsolt",phone:"+36 28 555 0107",email:"harsfa@example.hu",notifEmail:"",anonymous:false,images:1,status:"aktív",created:"2026-11-25",expires:"2027-02-25"}
+  ];
+  const ads = [
+    {id:"a1",owner:"pharmacy:ph4",cat:"butor",kind:"Kínál",title:"Officina pult és fiókos szekrénysor",desc:"Átépítés miatt eladó a teljes officina berendezés (pult, 2 db fiókos szekrénysor, polcok). Jó állapotú, 8 éves.",price:1200000,county:"Budapest",district:"XIII.",contact:"Dr. Bodnár Gergely",phone:"+36 1 555 0104",created:"2026-11-21",deals:2},
+    {id:"a2",owner:"pharmacy:ph9",cat:"eszkoz",kind:"Kínál",title:"Gyógyszerhűtő, 400 literes",desc:"Hőmérséklet-naplózós gyógyszerhűtő, kalibrálva 2026 tavaszán.",price:280000,county:"Hajdú-Bihar",city:"Debrecen",contact:"Dr. Balogh István",phone:"+36 52 555 0109",created:"2026-11-18",deals:0},
+    {id:"a3",owner:"pharmacy:ph14",cat:"szolg",kind:"Keres",title:"Takarító céget keresünk heti 3 alkalomra",desc:"Hegyvidéki patikánkba keresünk megbízható takarító céget, zárás utáni takarításra.",price:null,county:"Budapest",district:"XII.",contact:"Dr. Oláh Benedek",phone:"+36 1 555 0114",created:"2026-11-23",deals:1},
+    {id:"a4",owner:"pharmacy:ph2",cat:"eszkoz",kind:"Keres",title:"Használt tablettaszámláló gépet vennénk",desc:"Jó állapotú, működő tablettaszámlálót keresünk.",price:null,county:"Pest",city:"Budaörs",contact:"Dr. Lengyel Tamás",phone:"+36 23 555 0102",created:"2026-11-19",deals:3},
+    {id:"a5",owner:"pharmacy:ph10",cat:"butor",kind:"Kínál",title:"Kirakati gondola, 4 db",desc:"Fehér, üvegpolcos kirakati gondolák, darabonként is.",price:45000,county:"Győr-Moson-Sopron",city:"Győr",contact:"Dr. Takács Lívia",phone:"+36 96 555 0110",created:"2026-11-10",deals:0},
+    {id:"a6",owner:"pharmacy:ph6",cat:"szolg",kind:"Kínál",title:"Patikai kirakatdekoráció, szezonális",desc:"Karácsonyi és tavaszi kirakatok tervezése és kivitelezése Pest megyében.",price:60000,county:"Pest",city:"Szentendre",contact:"Kerekes Anna",phone:"+36 26 555 0106",created:"2026-11-26",deals:5},
+    {id:"a7",owner:"pharmacy:ph13",cat:"egyeb",kind:"Kínál",title:"Szakkönyvek, gyógyszerkönyvek",desc:"Ph. Hg. VIII. kötetek és farmakológiai szakkönyvek egyben.",price:30000,county:"Bács-Kiskun",city:"Kecskemét",contact:"Dr. Szilágyi Bea",phone:"+36 76 555 0113",created:"2026-11-05",deals:0},
+    {id:"a8",owner:"pharmacy:ph3",cat:"eszkoz",kind:"Kínál",title:"Vérnyomásmérő állomás",desc:"Ügyfélforgalmi vérnyomásmérő állomás, nyomtatóval.",price:150000,county:"Pest",city:"Érd",contact:"Dr. Rác Edit",phone:"+36 23 555 0103",created:"2026-11-14",deals:1}
+  ];
+  const threads = [
+    {id:"t1",subject:"Decemberi helyettesítés",a:"pharmacy:ph1",b:"pharmacist:p2",msgs:[
+      {from:"pharmacy:ph1",text:"Kedves Péter! Dec. 5-én délelőtt számíthatunk Önre?",ts:"2026-11-20T09:00:00"},
+      {from:"pharmacist:p2",text:"Igen, elfogadtam a kérést. 7:45-re ott leszek.",ts:"2026-11-20T09:15:00"}]},
+    {id:"t2",subject:"Helyettesítés Hegyvidéken",a:"pharmacy:ph14",b:"pharmacist:me",msgs:[
+      {from:"pharmacy:ph14",text:"Köszönjük a novemberi helyettesítést! Januárban is számítanánk Önre.",ts:"2026-11-16T10:00:00"}]}
+  ];
+  const notifs = [
+    {id:uid("nt"),to:"pharmacist:me",text:"Új foglalási kérés: Kígyó Patika, Budaörs – dec. 18., délután",ts:"2026-11-27T08:45:00",read:false,link:"requests"},
+    {id:uid("nt"),to:"pharmacy:ph1",text:"Új jelentkező az álláshirdetésére: Dr. Horváth Bence",ts:"2026-11-25T16:10:00",read:false,link:"jobs"}
+  ];
+  return {v:1, session:{role:"guest"}, pharmacies, pharmacists, avail, needs, requests, bookings, reviews, jobs, sales, ads, threads, notifs, tour:{}};
+}
+
+/* ---------- állapot ---------- */
+let S;
+function load(){ try{ const raw = localStorage.getItem(LS_KEY); if(raw){ const o = JSON.parse(raw); if(o && o.v===1) return o; } }catch(e){} return null; }
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+S = load() || seed();
+
+const U = { month:"2026-12", selDate:null, selNeed:null, candTab:"all", filt:{max:"",employ:"",onlyFull:false}, availMonth:"2026-12", availDate:null,
+  saleTab:"browse", saleFilt:{county:"",minRev:"",maxRev:"",maxPrice:"",property:"",phType:""}, adCat:"", adKind:"", jobTab:"browse",
+  topSort:"points", topCounty:"", msgThread:null, notifOpen:false, tourOpen:false, bookTab:"upcoming", mapCounty:null, editSale:null };
+
+const role = () => S.session.role;
+const meKey = () => role()==="pharmacy" ? "pharmacy:ph1" : role()==="pharmacist" ? "pharmacist:me" : null;
+const ph = id => S.pharmacies.find(p=>p.id===id);
+const pm = id => S.pharmacists.find(p=>p.id===id);
+const need = id => S.needs.find(n=>n.id===id);
+const ME = () => pm("me");
+const MYPH = () => ph("ph1");
+function partyName(key){ const [r,id] = key.split(":"); return r==="pharmacy" ? ph(id).name : pm(id).name; }
+function partyPhone(key){ const [r,id] = key.split(":"); return r==="pharmacy" ? ph(id).phone : pm(id).phone; }
+
+function notify(to, text, link){ S.notifs.unshift({id:uid("nt"),to,text,ts:nowTs(),read:false,link}); }
+function markTour(k){ if(!S.tour[k]){ S.tour[k]=true; } }
+
+/* ---------- üzleti logika ---------- */
+function inArea(area, place){
+  const l = area[place.county]; if(!l) return false; if(l.length===0) return true;
+  return l.includes(place.county==="Budapest" ? place.district : place.city);
+}
+function matchSlot(av, nd){
+  if(!av) return null;
+  if(av.type==="UG" || nd.type==="UG") return av.type===nd.type ? "full" : null;
+  const a = slotTimes(av), n = slotTimes(nd);
+  if(a.from<=n.from && a.to>=n.to) return "full";
+  if(a.from<n.to && a.to>n.from) return "partial";
+  return null;
+}
+function activeBookingForNeed(nid){ return S.bookings.find(b=>b.needId===nid && b.status==="visszaigazolt"); }
+function pendingReqForNeed(nid){ return S.requests.find(r=>r.needId===nid && r.status==="függő"); }
+function needStatus(n){ if(activeBookingForNeed(n.id)) return "foglalt"; if(pendingReqForNeed(n.id)) return "függő"; return "nyitott"; }
+function bookedOn(pid, date){ return S.bookings.find(b=>b.pharmacistId===pid && b.date===date && b.status==="visszaigazolt"); }
+function candidatesFor(n){
+  const place = ph(n.pharmacyId); const out = [];
+  S.pharmacists.forEach(p=>{
+    if(!p.locum || !inArea(p.area, place)) return;
+    if(bookedOn(p.id, n.date)) return;
+    const av = S.avail[p.id] && S.avail[p.id][n.date];
+    const m = matchSlot(av, n); if(!m) return;
+    out.push({p, av, match:m});
+  });
+  return out.sort((a,b)=> (a.match===b.match?0:a.match==="full"?-1:1) || ratingOf("pharmacist",b.p.id).avg - ratingOf("pharmacist",a.p.id).avg);
+}
+function availableCount(pharmacyId, date){
+  const place = ph(pharmacyId);
+  return S.pharmacists.filter(p=>p.locum && inArea(p.area,place) && S.avail[p.id] && S.avail[p.id][date] && !bookedOn(p.id,date)).length;
+}
+function ratingOf(r, id){ const l = S.reviews.filter(x=>x.toRole===r && x.toId===id); return {n:l.length, avg: l.length ? l.reduce((s,x)=>s+x.stars,0)/l.length : 0}; }
+function pointsOf(p){ const done = S.bookings.filter(b=>b.pharmacistId===p.id && b.status==="visszaigazolt" && b.date<TODAY); return p.basePoints + Math.round(done.reduce((s,b)=>s+slotHours(b),0)); }
+function areaSummary(area){
+  const parts = Object.entries(area).map(([c,l])=> l.length===0 ? (c==="Budapest"?"Budapest (teljes)":c+" megye (teljes)") : (c==="Budapest" ? "Budapest "+l.join(", ")+" ker." : c+": "+l.join(", ")));
+  return parts.length ? parts.join(" · ") : "Nincs kijelölt terület";
+}
+function partnerReach(area){
+  let reg = S.pharmacies.filter(p=>inArea(area,p)).length, hph = 0;
+  Object.entries(area).forEach(([c,l])=>{ const tot = CITIES[c].length; hph += Math.round(PARTNERS[c] * (l.length===0 ? 1 : Math.min(1, l.length/tot*1.4))); });
+  return {reg, hph};
+}
+function rateHtml(p, viewerLogged){
+  if(p.rate==null) return '<span class="muted">Ár: telefonos egyeztetés szerint</span>';
+  if(!viewerLogged) return '<span class="muted">Óradíj: belépés után látható</span>';
+  return '<b>'+ft(p.rate)+'/óra</b>';
+}
+
+/* ---------- műveletek ---------- */
+function sendRequest(needId, pid){
+  const n = need(needId);
+  if(pendingReqForNeed(needId)) return toast("Ehhez az igényhez már van függő kérés. Előbb vonja vissza.");
+  const r = {id:uid("r"),needId,pharmacistId:pid,status:"függő",ts:nowTs()};
+  S.requests.push(r);
+  notify("pharmacist:"+pid, "Új foglalási kérés: "+ph(n.pharmacyId).name+" – "+fmtShort(n.date)+", "+SLOTS[n.type].label.toLowerCase(), "requests");
+  if(pid==="me") markTour("t_req");
+  save(); toast("Foglalási kérés elküldve: "+pm(pid).name); render();
+}
+function respondRequest(rid, accept){
+  const r = S.requests.find(x=>x.id===rid); const n = need(r.needId);
+  if(r.status!=="függő") return;
+  if(accept){
+    if(bookedOn(r.pharmacistId, n.date)) return toast("Erre a napra már van visszaigazolt foglalása.");
+    r.status = "elfogadva";
+    S.bookings.push({id:uid("b"),needId:n.id,requestId:r.id,pharmacyId:n.pharmacyId,pharmacistId:r.pharmacistId,date:n.date,type:n.type,from:n.from,to:n.to,status:"visszaigazolt"});
+    notify("pharmacy:"+n.pharmacyId, pm(r.pharmacistId).name+" elfogadta a kérést: "+fmtShort(n.date)+", "+SLOTS[n.type].label.toLowerCase(), "bookings");
+    if(r.pharmacistId==="me") markTour("t_accept");
+    toast("Foglalás visszaigazolva.");
+  } else {
+    r.status = "elutasítva";
+    notify("pharmacy:"+n.pharmacyId, pm(r.pharmacistId).name+" elutasította a kérést ("+fmtShort(n.date)+"). Az igény újra nyitott.", "replace");
+    toast("Kérés elutasítva.");
+  }
+  save(); render();
+}
+function withdrawRequest(rid){
+  const r = S.requests.find(x=>x.id===rid); const n = need(r.needId); const p = pm(r.pharmacistId);
+  confirmModal("Kérés visszavonása",
+    '<p>Visszavonja a(z) <b>'+esc(fmtDate(n.date))+'</b> napra szóló foglalási kérést, amelyet <b>'+esc(p.name)+'</b> kapott?</p><div class="note warn">'+ic("phone",16)+' Javasoljuk, hogy telefonon is értesítse a gyógyszerészt: <b>'+esc(p.phone)+'</b></div>',
+    "Visszavonás", ()=>{ r.status="visszavonva"; notify("pharmacist:"+p.id, ph(n.pharmacyId).name+" visszavonta a kérését ("+fmtShort(n.date)+").", "requests"); save(); toast("Kérés visszavonva. Az igény újra nyitott."); render(); }, true);
+}
+function cancelBooking(bid){
+  const b = S.bookings.find(x=>x.id===bid);
+  const otherKey = role()==="pharmacy" ? "pharmacist:"+b.pharmacistId : "pharmacy:"+b.pharmacyId;
+  confirmModal("Foglalás lemondása",
+    '<p>Lemondja a(z) <b>'+esc(fmtDate(b.date))+'</b> ('+esc(SLOTS[b.type].label.toLowerCase())+') visszaigazolt foglalást?</p><div class="note warn">'+ic("phone",16)+' Kérjük, telefonon is értesítse a másik felet: <b>'+esc(partyName(otherKey))+'</b>, '+esc(partyPhone(otherKey))+'</div>',
+    "Foglalás lemondása", ()=>{ b.status="lemondva"; notify(otherKey, partyName(meKey())+" lemondta a foglalást: "+fmtShort(b.date)+".", role()==="pharmacy"?"requests":"bookings"); save(); toast("A foglalás lemondva."); render(); }, true);
+}
+
+/* ============================================================
+   Megjelenítés
+   ============================================================ */
+const NAV = {
+  guest:[ ["home","Kezdőlap","home"], ["guestmap","Helyettesek térképe","map"], ["jobs","Állások","brief"], ["sales","Eladó patikák","shop"], ["ads","Apróhirdetések","tag"], ["top","Toplista","trophy"] ],
+  pharmacy:[ ["dash","Irányítópult","home"], ["sec","Helyettesítés"], ["replace","Helyettes keresése","cal"], ["bookings","Kérések és foglalások","check"], ["locums","Helyettesek","users"], ["sec","Piactér"], ["jobs","Állás","brief"], ["sales","Patika adásvétel","shop"], ["ads","Apróhirdetések","tag"], ["top","Toplista","trophy"], ["sec","Fiók"], ["messages","Üzenetek","chat"], ["profile","Patika adatai","user"] ],
+  pharmacist:[ ["dash","Irányítópult","home"], ["sec","Helyettesítés"], ["area","Területem","map"], ["avail","Naptáram","cal"], ["requests","Kérések és foglalások","inbox"], ["card","Névjegyem","card"], ["sec","Piactér"], ["jobs","Állások","brief"], ["sales","Patika adásvétel","shop"], ["ads","Apróhirdetések","tag"], ["top","Toplista","trophy"], ["sec","Fiók"], ["messages","Üzenetek","chat"], ["profile","Profilom","user"] ]
+};
+function view(){ const h = location.hash.replace(/^#\/?/,""); const v = h.split("/")[0]; const allowed = NAV[role()].map(x=>x[0]).filter(x=>x!=="sec"); if(v==="login") return "login"; return allowed.includes(v) ? v : allowed[0]; }
+function go(v){ if(location.hash!=="#/"+v) location.hash = "#/"+v; else render(); }
+
+function navCount(v){
+  if(role()==="pharmacist" && v==="requests") return S.requests.filter(r=>r.pharmacistId==="me" && r.status==="függő").length;
+  if(role()==="pharmacy" && v==="bookings") return S.bookings.filter(b=>b.pharmacyId==="ph1" && b.status==="visszaigazolt" && b.date<TODAY && !S.reviews.some(r=>r.bookingId===b.id && r.fromRole==="pharmacy")).length;
+  if(v==="messages") return S.threads.filter(t=>(t.a===meKey()||t.b===meKey()) && t.unreadFor===meKey()).length;
+  return 0;
+}
+
+function header(){
+  const r = role(); const unread = S.notifs.filter(n=>n.to===meKey() && !n.read).length;
+  const who = r==="pharmacy" ? MYPH().name : r==="pharmacist" ? ME().name : "";
+  const rl = r==="pharmacy" ? "Gyógyszertár" : r==="pharmacist" ? "Gyógyszerész" : "Vendég";
+  return '<header class="top">'+
+    '<a class="brand" href="#/" aria-label="Pharmaverzum – kezdőlap"><img src="'+LOGO+'" alt="Hungaropharma"><span class="prod">Pharmaverzum</span></a><span class="sp"></span>'+
+    (r==="guest"
+      ? '<button class="btn sec sm" data-act="login" data-role="pharmacist">Belépés gyógyszerészként</button><button class="btn sm" data-act="login" data-role="pharmacy">Belépés gyógyszertárként</button>'
+      : '<span class="rolepill">'+rl+'</span>'+
+        '<button class="iconbtn" data-act="switchRole" title="Szerepváltás (demó)">'+ic("swap")+'<span class="small" style="font-weight:600">Váltás</span></button>'+
+        '<button class="iconbtn" data-act="toggleNotif" aria-label="Értesítések">'+ic("bell")+(unread?'<span class="badge">'+unread+'</span>':'')+'</button>'+
+        '<span class="who"><span class="avatar">'+esc(initials(who))+'</span><span class="nm">'+esc(who)+'</span></span>'+
+        '<button class="iconbtn" data-act="logout" title="Kilépés">'+ic("logout")+'</button>')+
+    '</header>'+(U.notifOpen && r!=="guest" ? notifPanel() : "");
+}
+function notifPanel(){
+  const l = S.notifs.filter(n=>n.to===meKey());
+  return '<div class="notifs" role="dialog" aria-label="Értesítések"><div class="row between" style="padding:10px 14px;border-bottom:1px solid var(--line)"><b>Értesítések</b><button class="btn ghost sm" data-act="readAll">Mind olvasott</button></div>'+
+    (l.length ? l.map(n=>'<div class="n'+(n.read?'':' unread')+'" data-act="openNotif" data-id="'+n.id+'">'+esc(n.text)+'<div class="tiny muted">'+ago(n.ts)+'</div></div>').join("") : '<div class="empty">Nincs értesítés.</div>')+
+    '<div class="tiny muted" style="padding:10px 14px">Élesben az értesítések e-mailben is megérkeznek.</div></div>';
+}
+function sidebar(v){
+  const items = NAV[role()];
+  const links = items.map(([k,l,i])=> k==="sec" ? '<div class="sec">'+esc(l)+'</div>' : '<a href="#/'+k+'" class="'+(k===v?'on':'')+'">'+ic(i)+'<span>'+esc(l)+'</span>'+(navCount(k)?'<span class="cnt">'+navCount(k)+'</span>':'')+'</a>').join("");
+  const opts = items.filter(x=>x[0]!=="sec").map(([k,l])=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+esc(l)+'</option>').join("");
+  return {side:'<nav class="side" aria-label="Főmenü">'+links+'<div class="sec">Demó</div><a href="#" data-act="reset">'+ic("reset")+'<span>Demó alaphelyzetbe</span></a></nav>',
+          mob:'<div class="mobnav"><label class="lab" for="mobnav">Menü</label><select id="mobnav" data-change="mobnav">'+opts+'</select></div>'};
+}
+
+function render(){
+  const v = view();
+  document.title = "Pharmaverzum – " + (titleOf(v) || "demó");
+  if(v==="login"){ document.getElementById("app").innerHTML = header() + '<main style="max-width:1100px;margin:auto">'+viewLogin()+'</main>' + tourPanel(); return; }
+  const sb = sidebar(v);
+  let body;
+  try{ body = (VIEWS[role()+":"+v] || VIEWS[v] || (()=>'<div class="empty">Ismeretlen oldal.</div>'))(); }
+  catch(e){ console.error(e); body = '<div class="note warn">Hiba történt: '+esc(e.message)+'</div>'; }
+  document.getElementById("app").innerHTML = header() + '<div class="shell">'+sb.side+'<div>'+sb.mob+'<main id="main">'+body+footer()+'</main></div></div>' + tourPanel();
+  afterRender(v);
+}
+function titleOf(v){ for(const k in NAV){ const f = NAV[k].find(x=>x[0]===v); if(f) return f[1]; } return v==="login"?"Belépés":""; }
+function footer(){ return '<div class="foot"><span>Pharmaverzum · A Hungaropharma szolgáltatása · Kattintható demó, kitalált adatokkal</span><span>Bemutatási dátum: '+esc(fmtDate(TODAY,false))+'</span></div>'; }
+
+/* ---------- vendég / belépés ---------- */
+function viewLogin(){
+  return '<div class="hero"><h1>Belépés a Pharmaverzumba</h1><p>Ez egy kattintható demó: jelszó nem kell. Válassza ki, kinek a nevében szeretne belépni.</p>'+roleCards()+'</div>';
+}
+function roleCards(){
+  return '<div class="rolecards">'+
+    '<button class="rolecard" data-act="login" data-role="pharmacy"><h3>'+ic("shop")+' Gyógyszertárként</h3><div class="muted small">Szent Anna Gyógyszertár · Budapest XI.</div><ul><li>Helyettes keresése naptárból, a környék szabad gyógyszerészei között</li><li>Álláshirdetés, jelöltkeresés</li><li>Patika eladása, apróhirdetés</li></ul><span class="btn">Belépés gyógyszertárként</span></button>'+
+    '<button class="rolecard" data-act="login" data-role="pharmacist"><h3>'+ic("user")+' Gyógyszerészként</h3><div class="muted small">Dr. Kovács Eszter · helyettesítést vállal</div><ul><li>Terület kijelölése térképen, szabad idő naptárban</li><li>Foglalási kérések elfogadása, névjegyküldés</li><li>Főállás keresése, patika vásárlása</li></ul><span class="btn">Belépés gyógyszerészként</span></button>'+
+  '</div>';
+}
+function dotsSvg(){ let s='<svg class="dots" width="320" height="320" viewBox="0 0 100 100" aria-hidden="true">'; [[50,50,9],[50,30,6],[50,70,6],[30,50,6],[70,50,6],[33,33,4],[67,33,4],[33,67,4],[67,67,4],[50,14,3],[50,86,3],[14,50,3],[86,50,3]].forEach(([x,y,r])=>s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff"/>'); return s+'</svg>'; }
+function viewGuestHome(){
+  const nLocum = S.pharmacists.filter(p=>p.locum).length;
+  return '<div class="hero">'+dotsSvg()+'<h1>Helyettesítés, állás és patika-adásvétel egy helyen</h1><p>A Pharmaverzum összeköti a gyógyszertárakat és a gyógyszerészeket. A gyógyszerészek megadják, hol és mikor vállalnak helyettesítést, a patikák pedig naptárban látják a környék szabad gyógyszerészeit.</p>'+roleCards()+'</div>'+
+    '<div class="feat">'+
+      '<div class="card"><h3>'+ic("cal")+' Helyettesítés</h3><p class="muted small">'+nLocum+' helyettes gyógyszerész, megyénként kereshető.</p><a href="#/guestmap">Térkép megnyitása</a></div>'+
+      '<div class="card"><h3>'+ic("brief")+' Állások</h3><p class="muted small">'+S.jobs.length+' aktív főállású gyógyszerészi állás.</p><a href="#/jobs">Állások böngészése</a></div>'+
+      '<div class="card"><h3>'+ic("shop")+' Eladó patikák</h3><p class="muted small">'+S.sales.filter(s=>s.status==="aktív").length+' eladó vagy kiadó gyógyszertár.</p><a href="#/sales">Hirdetések</a></div>'+
+      '<div class="card"><h3>'+ic("tag")+' Apróhirdetések</h3><p class="muted small">Bútor, eszköz, szolgáltatás – nyilvánosan, belépés nélkül is.</p><a href="#/ads">Apróhirdetések</a></div>'+
+    '</div>';
+}
+function viewGuestMap(){
+  const counts = {}; COUNTIES.forEach(c=>counts[c]=0);
+  S.pharmacists.filter(p=>p.locum).forEach(p=>Object.keys(p.area).forEach(c=>counts[c]++));
+  return '<div class="page-head"><div><h1>Helyettesek térképe</h1><p class="muted">Hány helyettes gyógyszerész vállal munkát az egyes megyékben. A nevek és a naptárak belépés után láthatók.</p></div><button class="btn" data-act="login" data-role="pharmacy">Belépés gyógyszertárként</button></div>'+
+    '<div class="card">'+mapSvg({heat:counts})+'<div class="legend"><span><i style="background:#eef4f7;border:1px solid #7ea6bb"></i>nincs helyettes</span><span><i style="background:#8fd3f2"></i>1–2 helyettes</span><span><i style="background:var(--sky)"></i>3 vagy több</span></div></div>';
+}
+
+/* ---------- térkép ---------- */
+function mapSvg(opt){
+  const area = opt.area || {}; const heat = opt.heat;
+  let s = '<svg class="map'+(heat?' heat':'')+'" viewBox="0 0 1000 '+MAP._h+'" role="img" aria-label="Magyarország megyetérképe">';
+  Object.keys(MAP).filter(k=>!k.startsWith("_")).forEach(c=>{
+    let cls = "";
+    if(heat){ const n = heat[c]||0; cls = n>=3 ? "on" : n>0 ? "part" : ""; }
+    else if(area[c]) cls = area[c].length===0 ? "on" : "part";
+    const lbl = heat ? (c.length>14 ? c.split("-")[0]+"…" : c)+" ("+(heat[c]||0)+")" : (c.length>16 ? c.split("-")[0]+"…" : c);
+    s += '<path d="'+MAP[c].d+'" class="'+cls+'" '+(heat?'':'data-act="mapCounty" data-c="'+esc(c)+'" tabindex="0" role="button" aria-pressed="'+(!!area[c])+'"')+'><title>'+esc(c)+'</title></path>';
+    s += '<text x="'+MAP[c].c[0]+'" y="'+(MAP[c].c[1]+4)+'" class="'+(cls==="on"?"lbl-on":"")+'">'+esc(lbl)+'</text>';
+  });
+  const [bx,by] = MAP._bp; const bpOn = heat ? (heat.Budapest||0)>=1 : !!area.Budapest;
+  s += '<g class="bp'+(bpOn?' on':'')+'" '+(heat?'':'data-act="mapCounty" data-c="Budapest" tabindex="0" role="button" aria-pressed="'+bpOn+'"')+'><title>Budapest</title><circle cx="'+bx+'" cy="'+by+'" r="24"/><text x="'+bx+'" y="'+(by+4)+'" text-anchor="middle">'+(heat?'BP ('+(heat.Budapest||0)+')':'BP')+'</text></g>';
+  return s + '</svg>';
+}
+
+/* ---------- naptár ---------- */
+function calendar(month, cellFn, sel){
+  const [y,m] = month.split("-").map(Number);
+  const first = new Date(y,m-1,1); const start = (first.getDay()+6)%7; const days = new Date(y,m,0).getDate();
+  let h = '<div class="cal" role="grid">'+DOW_S.map(d=>'<div class="dow">'+d+'</div>').join("");
+  for(let i=0;i<start;i++) h += '<div class="day out" aria-hidden="true"></div>';
+  for(let d=1; d<=days; d++){
+    const ds = y+"-"+pad(m)+"-"+pad(d); const dow = parse(ds).getDay();
+    const cls = ["day", ds<TODAY?"past":"", (dow===0||dow===6)?"wk":"", HOLIDAYS.includes(ds)?"hol":"", ds===TODAY?"today":"", ds===sel?"sel":""].join(" ");
+    h += '<button class="'+cls+'" data-act="'+cellFn.act+'" data-d="'+ds+'" title="'+esc(fmtDate(ds))+'"><span class="dn">'+d+'</span>'+cellFn.html(ds)+'</button>';
+  }
+  return h + '</div>';
+}
+function monthNav(key, cur){
+  const [y,m] = cur.split("-").map(Number); const label = y+". "+MONTHS[m-1];
+  const months = ["2026-11","2026-12","2027-01"]; const i = months.indexOf(cur);
+  return '<div class="calhead"><button class="btn sec sm" data-act="month" data-k="'+key+'" data-m="'+(months[i-1]||"")+'" '+(i<=0?'disabled':'')+' aria-label="Előző hónap">‹</button><h2>'+label+'</h2><button class="btn sec sm" data-act="month" data-k="'+key+'" data-m="'+(months[i+1]||"")+'" '+(i>=months.length-1?'disabled':'')+' aria-label="Következő hónap">›</button></div>';
+}
+
+/* ============================================================
+   GYÓGYSZERTÁR nézetek
+   ============================================================ */
+function viewPhDash(){
+  const my = S.needs.filter(n=>n.pharmacyId==="ph1" && n.date>=TODAY);
+  const open = my.filter(n=>needStatus(n)==="nyitott"), pend = my.filter(n=>needStatus(n)==="függő");
+  const books = S.bookings.filter(b=>b.pharmacyId==="ph1" && b.status==="visszaigazolt" && b.date>=TODAY).sort((a,b)=>a.date.localeCompare(b.date));
+  const myJobs = S.jobs.filter(j=>j.pharmacyId==="ph1");
+  const r = ratingOf("pharmacy","ph1");
+  return '<div class="page-head"><div><h1>Jó napot, '+esc(MYPH().contact)+'!</h1><p class="muted">'+esc(MYPH().name)+' · '+esc(MYPH().address)+'</p></div><a class="btn" href="#/replace">'+ic("plus")+' Helyettest keresek</a></div>'+
+    '<div class="grid g4">'+
+      kpi(open.length,"nyitott igény")+kpi(pend.length,"függő foglalási kérés")+kpi(books.length,"közelgő visszaigazolt foglalás")+kpi(r.n?r.avg.toFixed(1)+" ★":"–","patika értékelése ("+r.n+")")+
+    '</div><div class="grid g2" style="margin-top:14px">'+
+      '<div class="card"><h2>Közelgő helyettesítések</h2>'+(books.length? '<div class="list">'+books.map(b=>'<div class="li"><span class="avatar">'+initials(pm(b.pharmacistId).name)+'</span><div class="grow"><b>'+esc(pm(b.pharmacistId).name)+'</b><div class="small muted">'+esc(fmtDate(b.date))+' · '+esc(slotLabel(b))+'</div></div><span class="tag green">Visszaigazolva</span></div>').join("")+'</div>' : '<div class="empty">Nincs közelgő foglalás.</div>')+'</div>'+
+      '<div class="card"><h2>Teendők</h2><div class="list">'+
+        pend.map(n=>{const rq=pendingReqForNeed(n.id); return '<div class="li"><span class="tag warn">Függő</span><div class="grow">'+esc(fmtDate(n.date))+' – kérés: <b>'+esc(pm(rq.pharmacistId).name)+'</b></div><a class="btn sec sm" href="#/replace" data-act="openNeed" data-id="'+n.id+'">Megnyitás</a></div>';}).join("")+
+        open.map(n=>'<div class="li"><span class="tag">Nyitott</span><div class="grow">'+esc(fmtDate(n.date))+' · '+esc(SLOTS[n.type].label)+' – '+candidatesFor(n).length+' elérhető helyettes</div><a class="btn sec sm" href="#/replace" data-act="openNeed" data-id="'+n.id+'">Helyettesek</a></div>').join("")+
+        (myJobs.length? '<div class="li"><span class="tag grey">Állás</span><div class="grow">'+myJobs.length+' aktív álláshirdetés, '+myJobs.reduce((s,j)=>s+j.applicants.length,0)+' jelentkező</div><a class="btn sec sm" href="#/jobs">Megnézem</a></div>':'')+
+        (!pend.length && !open.length ? '<div class="empty">Minden igény lefedve.</div>':'')+
+      '</div></div>'+
+    '</div>';
+}
+function kpi(v,l){ return '<div class="card kpi"><div class="v">'+esc(v)+'</div><div class="l">'+esc(l)+'</div></div>'; }
+
+function viewReplace(){
+  const html = ds => {
+    const ns = S.needs.filter(n=>n.pharmacyId==="ph1" && n.date===ds);
+    let h = ns.map(n=>{ const st = needStatus(n); const cls = st==="foglalt"?"c-book":st==="függő"?"c-pend":"c-need"; const surname = id => pm(id).name.replace("Dr. ","").split(" ")[0]; const who = st==="foglalt" ? "✓ "+surname(activeBookingForNeed(n.id).pharmacistId) : st==="függő" ? "kérés" : "igény"; return '<span class="chip '+cls+'" title="'+esc(SLOTS[n.type].label+' – '+(st==="foglalt"?pm(activeBookingForNeed(n.id).pharmacistId).name:st==="függő"?"függő kérés: "+pm(pendingReqForNeed(n.id).pharmacistId).name:"nyitott igény"))+'">'+(n.type==="EN"?"Egész":SLOTS[n.type].short.replace("Ügyelet","Ügy."))+' '+esc(who)+'</span>'; }).join("");
+    if(ds>=TODAY){ const c = availableCount("ph1", ds); if(c) h += '<span class="chip c-cnt" title="'+c+' szabad helyettes a területén">'+c+' szabad</span>'; }
+    return h;
+  };
+  return '<div class="page-head"><div><h1>Helyettes keresése</h1><p class="muted">Kattintson egy napra, rögzítse az igényét, és válasszon a területén szabad helyettesek közül. Egy igényhez egyszerre egy foglalási kérés küldhető.</p></div></div>'+
+    '<div class="split"><div class="card">'+monthNav("month",U.month)+calendar(U.month,{act:"pickDay",html},U.selDate)+
+    '<div class="legend"><span><i class="c-cnt" style="border:1px solid var(--sky-2)"></i>szabad helyettesek a területén</span><span><i style="border:1px dashed var(--navy)"></i>nyitott igény</span><span><i style="background:var(--warn-bg);border:1px solid #f6d9a8"></i>függő kérés</span><span><i style="background:#ecf8e6;border:1px solid #cdebbd"></i>visszaigazolt foglalás</span></div></div>'+
+    '<div class="sticky">'+dayPanel()+'</div></div>';
+}
+function dayPanel(){
+  const ds = U.selDate;
+  if(!ds) return '<div class="card"><h2>Válasszon napot</h2><p class="muted">A naptárban látja, hány helyettes szabad az egyes napokon a patikája környékén. Kattintson egy napra az igény rögzítéséhez.</p><div class="note">Tipp a bemutatóhoz: <b>december 15.</b> – itt teljes és részleges egyezés is van.</div></div>';
+  const ns = S.needs.filter(n=>n.pharmacyId==="ph1" && n.date===ds);
+  let h = '<div class="card"><div class="row between"><h2 style="margin:0">'+esc(fmtDate(ds))+'</h2>'+(HOLIDAYS.includes(ds)?'<span class="tag red">Ünnepnap</span>':'')+'</div>';
+  if(ds<TODAY){ h += '<p class="muted" style="margin-top:10px">Múltbeli nap – új igény nem rögzíthető.</p>'; }
+  if(ns.length){ h += '<div class="tabs" style="margin-top:12px">'+ns.map(n=>'<button class="'+(U.selNeed===n.id?'on':'')+'" data-act="selNeed" data-id="'+n.id+'">'+esc(SLOTS[n.type].label)+(n.from!=null?' '+hstr(n.from)+'–'+hstr(n.to):'')+'</button>').join("")+(ds>=TODAY?'<button class="'+(U.selNeed==="new"?'on':'')+'" data-act="selNeed" data-id="new">+ Új igény</button>':'')+'</div>'; }
+  const sel = ns.find(n=>n.id===U.selNeed);
+  if((!ns.length || U.selNeed==="new") && ds>=TODAY){
+    h += '<form class="form" data-form="addNeed" style="margin-top:12px"><h3>Új igény rögzítése</h3>'+
+      '<div class="field"><span class="lab">Idősáv</span><div class="seg" role="radiogroup">'+Object.entries(SLOTS).map(([k,s],i)=>'<label><input type="radio" name="type" value="'+k+'" '+(i===1?'checked':'')+'>'+s.label+'</label>').join("")+'</div></div>'+
+      '<div class="fgrid"><div class="field"><label class="lab" for="nf">Kezdés (opcionális)</label><input type="time" id="nf" name="from"></div><div class="field"><label class="lab" for="nt">Befejezés (opcionális)</label><input type="time" id="nt" name="to"></div></div>'+
+      '<div class="row"><button class="btn" type="submit">Igény rögzítése és helyettesek mutatása</button></div></form>';
+  } else if(sel){ h += needDetail(sel); }
+  return h + '</div>';
+}
+function needDetail(n){
+  const st = needStatus(n);
+  let h = '<div class="row between" style="margin:6px 0 10px"><div><b>'+esc(slotLabel(n))+'</b></div>'+
+    (st==="nyitott" ? '<button class="btn ghost sm" data-act="delNeed" data-id="'+n.id+'">Igény törlése</button>' : '')+'</div>';
+  if(st==="foglalt"){
+    const b = activeBookingForNeed(n.id); const p = pm(b.pharmacistId);
+    return h + '<div class="note" style="background:#ecf8e6;border-color:#cdebbd"><b>Visszaigazolt foglalás:</b> '+esc(p.name)+' · '+ic("phone",14)+' '+esc(p.phone)+'</div><div class="row" style="margin-top:10px"><a class="btn sec sm" href="#/bookings">Foglalások</a><button class="btn danger sm" data-act="cancelBooking" data-id="'+b.id+'">Lemondás</button></div>';
+  }
+  const pr = pendingReqForNeed(n.id);
+  if(pr){
+    const p = pm(pr.pharmacistId);
+    h += '<div class="note warn"><b>Függő foglalási kérés:</b> '+esc(p.name)+' ('+esc(ago(pr.ts))+'). Amíg ez függőben van, másnak nem küldhet kérést.<div class="row" style="margin-top:8px"><button class="btn danger sm" data-act="withdraw" data-id="'+pr.id+'">Kérés visszavonása</button>'+
+      (pr.pharmacistId!=="me" ? '<span class="tiny muted">Demó:</span><button class="btn sec sm" data-act="simAccept" data-id="'+pr.id+'">Helyettes elfogadja</button><button class="btn sec sm" data-act="simDecline" data-id="'+pr.id+'">Elutasítja</button>' : '<span class="tiny muted">Demó: váltson gyógyszerészre az elfogadáshoz.</span>')+'</div></div>';
+  }
+  let c = candidatesFor(n);
+  const f = U.filt;
+  if(f.onlyFull) c = c.filter(x=>x.match==="full");
+  if(f.employ) c = c.filter(x=>x.p.employ===f.employ);
+  if(f.max) c = c.filter(x=>x.p.rate==null || x.p.rate<=Number(f.max));
+  const nFull = c.filter(x=>x.match==="full").length;
+  h += '<h3 style="margin-top:14px">Szabad helyettesek a területén <span class="muted small">('+nFull+' teljes, '+(c.length-nFull)+' részleges egyezés)</span></h3>'+
+    '<div class="fgrid" style="margin-bottom:10px"><div class="field"><label class="lab" for="fmax">Max. óradíj (Ft)</label><input type="number" id="fmax" step="100" min="0" placeholder="pl. 6500" value="'+esc(f.max)+'" data-change="filt" data-k="max"></div>'+
+    '<div class="field"><label class="lab" for="femp">Foglalkoztatási forma</label><select id="femp" data-change="filt" data-k="employ"><option value="">Mindegy</option>'+Object.entries(EMPLOY).map(([k,l])=>'<option value="'+k+'"'+(f.employ===k?' selected':'')+'>'+l+'</option>').join("")+'</select></div>'+
+    '<label class="check full"><input type="checkbox" data-change="filt" data-k="onlyFull" '+(f.onlyFull?'checked':'')+'> Csak teljes egyezés</label></div>';
+  h += c.length ? c.map(x=>candCard(x,n,!!pr)).join("") : '<div class="empty">Nincs a feltételeknek megfelelő szabad helyettes ezen a napon.</div>';
+  if(f.max) h += '<p class="tiny muted" style="margin-top:8px">Az óradíj nélküli helyettesek (telefonos egyeztetés) a díjszűrőtől függetlenül megjelennek.</p>';
+  return h;
+}
+function candCard(x, n, blocked){
+  const p = x.p, r = ratingOf("pharmacist",p.id);
+  return '<div class="cand '+x.match+'"><span class="avatar">'+initials(p.name)+'</span><div><div class="row between"><b>'+esc(p.name)+'</b>'+(x.match==="full"?'<span class="tag green">Teljes egyezés</span>':'<span class="tag warn">Részleges egyezés</span>')+'</div>'+
+    '<div class="meta"><span>'+stars(r.avg,r.n)+'</span><span>'+pointsOf(p)+' pont</span><span>'+p.years+' év tapasztalat</span></div>'+
+    '<div class="meta" style="margin-top:3px"><span>Szabad: <b>'+esc(slotLabel(x.av))+'</b></span><span>'+rateHtml(p,true)+'</span><span>'+EMPLOY_SHORT[p.employ]+'</span><span>'+ic("phone",13)+' '+esc(p.phone)+'</span></div></div>'+
+    '<div class="acts"><button class="btn sm" data-act="sendReq" data-n="'+n.id+'" data-p="'+p.id+'" '+(blocked?'disabled title="Már van függő kérés ehhez az igényhez"':'')+'>Foglalási kérés küldése</button><button class="btn ghost sm" data-act="profile" data-id="'+p.id+'">Profil és naptár</button></div></div>';
+}
+
+function viewPhBookings(){
+  const reqs = S.requests.filter(r=>need(r.needId).pharmacyId==="ph1").sort((a,b)=>b.ts.localeCompare(a.ts));
+  const bks = S.bookings.filter(b=>b.pharmacyId==="ph1").sort((a,b)=>a.date.localeCompare(b.date));
+  const tab = ["upcoming","requests","past","cancelled"].includes(U.bookTab) ? U.bookTab : "upcoming";
+  const up = bks.filter(b=>b.status==="visszaigazolt" && b.date>=TODAY), past = bks.filter(b=>b.status==="visszaigazolt" && b.date<TODAY), canc = bks.filter(b=>b.status==="lemondva");
+  let body = "";
+  if(tab==="upcoming") body = up.length ? table(["Dátum","Idősáv","Helyettes","Telefon",""], up.map(b=>[fmtDate(b.date),slotLabel(b),pm(b.pharmacistId).name,pm(b.pharmacistId).phone,'<button class="btn danger sm" data-act="cancelBooking" data-id="'+b.id+'">Lemondás</button>'])) : '<div class="empty">Nincs közelgő foglalás.</div>';
+  if(tab==="requests") body = reqs.length ? table(["Elküldve","Igény","Helyettes","Állapot",""], reqs.map(r=>{const n=need(r.needId); return [ago(r.ts), fmtDate(n.date)+" · "+SLOTS[n.type].label, pm(r.pharmacistId).name, statusTag(r.status), r.status==="függő"?'<button class="btn danger sm" data-act="withdraw" data-id="'+r.id+'">Visszavonás</button>':''];})) : '<div class="empty">Még nem küldött kérést.</div>';
+  if(tab==="past") body = past.length ? table(["Dátum","Helyettes","Órák","Értékelés"], past.map(b=>{const rv=S.reviews.find(r=>r.bookingId===b.id && r.fromRole==="pharmacy"); return [fmtDate(b.date), pm(b.pharmacistId).name, slotHours(b)+" óra", rv? stars(rv.stars) : '<button class="btn green sm" data-act="rate" data-id="'+b.id+'">Értékelés</button>'];})) : '<div class="empty">Nincs teljesített foglalás.</div>';
+  if(tab==="cancelled") body = canc.length ? table(["Dátum","Helyettes","Állapot"], canc.map(b=>[fmtDate(b.date), pm(b.pharmacistId).name, statusTag("lemondva")])) : '<div class="empty">Nincs lemondott foglalás.</div>';
+  return '<div class="page-head"><div><h1>Kérések és foglalások</h1><p class="muted">A helyettesítések teljes története. Teljesítés után értékelje a helyettest – ez a toplistán is megjelenik.</p></div></div>'+
+    '<div class="card"><div class="tabs">'+[["upcoming","Közelgő ("+up.length+")"],["requests","Elküldött kérések ("+reqs.length+")"],["past","Teljesített ("+past.length+")"],["cancelled","Lemondott ("+canc.length+")"]].map(([k,l])=>'<button class="'+(tab===k?'on':'')+'" data-act="bookTab" data-k="'+k+'">'+l+'</button>').join("")+'</div>'+body+'</div>';
+}
+function statusTag(s){ const m = {"függő":"warn","elfogadva":"green","elutasítva":"red","visszavonva":"grey","lemondva":"red","visszaigazolt":"green"}; return '<span class="tag '+(m[s]||"")+'">'+esc(s[0].toUpperCase()+s.slice(1))+'</span>'; }
+function table(heads, rows){ return '<div class="tablewrap"><table><thead><tr>'+heads.map(h=>'<th>'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+(String(c).startsWith("<")?c:esc(c))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>'; }
+
+function viewLocums(){
+  const place = MYPH();
+  const list = S.pharmacists.filter(p=>p.locum && inArea(p.area,place));
+  return '<div class="page-head"><div><h1>Helyettesek a környéken</h1><p class="muted">Azok a gyógyszerészek, akiknek a területe lefedi a patikáját ('+esc(placeStr(place))+'). A profilban a teljes naptár látható.</p></div></div>'+
+    '<div class="grid g2">'+list.map(p=>{const r=ratingOf("pharmacist",p.id); const free = Object.keys(S.avail[p.id]||{}).filter(d=>d>=TODAY).length; return '<div class="card"><div class="row"><span class="avatar lg">'+initials(p.name)+'</span><div class="grow" style="flex:1"><h3 style="margin:0">'+esc(p.name)+'</h3><div class="small">'+stars(r.avg,r.n)+' · '+pointsOf(p)+' pont</div></div></div><dl class="kv" style="margin-top:12px"><dt>Terület</dt><dd>'+esc(areaSummary(p.area))+'</dd><dt>Óradíj</dt><dd>'+rateHtml(p,true)+'</dd><dt>Forma</dt><dd>'+EMPLOY[p.employ]+'</dd><dt>Telefon</dt><dd>'+esc(p.phone)+'</dd><dt>Szabad napok</dt><dd>'+free+' nap a következő két hónapban</dd></dl><div class="row" style="margin-top:12px"><button class="btn sec sm" data-act="profile" data-id="'+p.id+'">Profil és naptár</button><button class="btn ghost sm" data-act="newMsg" data-to="pharmacist:'+p.id+'">Üzenet</button></div></div>';}).join("")+'</div>';
+}
+
+/* ============================================================
+   GYÓGYSZERÉSZ nézetek
+   ============================================================ */
+function viewPmDash(){
+  const me = ME(); const r = ratingOf("pharmacist","me");
+  const pend = S.requests.filter(x=>x.pharmacistId==="me" && x.status==="függő");
+  const books = S.bookings.filter(b=>b.pharmacistId==="me" && b.status==="visszaigazolt" && b.date>=TODAY).sort((a,b)=>a.date.localeCompare(b.date));
+  const free = Object.keys(S.avail.me).filter(d=>d>=TODAY).length;
+  return '<div class="page-head"><div><h1>Jó napot, '+esc(me.name)+'!</h1><p class="muted">Helyettesítés: '+(me.locum?'<b style="color:var(--green-d)">aktív</b>':'kikapcsolva')+' · Főállás: '+(me.openToJob?'nyitott vagyok rá':'nem keresek')+'</p></div><a class="btn" href="#/avail">'+ic("cal")+' Naptár szerkesztése</a></div>'+
+    '<div class="grid g4">'+kpi(pend.length,"függő foglalási kérés")+kpi(books.length,"közelgő foglalás")+kpi(free,"szabad nap megadva")+kpi(pointsOf(me),"pont · "+(r.n?r.avg.toFixed(1)+" ★":"nincs értékelés"))+'</div>'+
+    '<div class="grid g2" style="margin-top:14px"><div class="card"><h2>Foglalási kérések</h2>'+(pend.length? pend.map(reqCard).join("") : '<div class="empty">Nincs függő kérés.</div>')+'</div>'+
+    '<div class="card"><h2>Területem</h2><p class="small">'+esc(areaSummary(me.area))+'</p>'+mapSvg({area:me.area})+'<a class="btn sec sm" href="#/area" style="margin-top:8px">Terület módosítása</a></div></div>';
+}
+function reqCard(r){
+  const n = need(r.needId); const p = ph(n.pharmacyId); const conflict = bookedOn("me", n.date); const av = S.avail.me[n.date]; const m = matchSlot(av, n);
+  return '<div class="cand '+(m||"partial")+'" style="margin-bottom:10px"><span class="avatar">'+initials(p.name)+'</span><div><div class="row between"><b>'+esc(p.name)+'</b><span class="tag warn">Függő</span></div>'+
+    '<div class="meta"><span>'+esc(placeStr(p))+'</span><span>'+ic("phone",13)+' '+esc(p.phone)+'</span></div>'+
+    '<div style="margin-top:4px"><b>'+esc(fmtDate(n.date))+'</b> · '+esc(slotLabel(n))+'</div>'+
+    '<div class="tiny muted">'+(m==="full"?"Megfelel a megadott elérhetőségének.":m==="partial"?"Csak részben fedi a megadott elérhetőségét.":"Erre a napra nem adott meg elérhetőséget.")+'</div></div>'+
+    '<div class="acts">'+(conflict?'<span class="tag red">Ütközik egy visszaigazolt foglalással</span>':'')+'<button class="btn green sm" data-act="accept" data-id="'+r.id+'" '+(conflict?'disabled':'')+'>Elfogadom</button><button class="btn danger sm" data-act="decline" data-id="'+r.id+'">Elutasítom</button></div></div>';
+}
+
+function viewArea(){
+  const me = ME(); const reach = partnerReach(me.area);
+  const sel = Object.keys(me.area);
+  const refine = sel.length ? sel.map(c=>{ const l = me.area[c]; return '<div class="fsec" style="margin-top:10px"><div class="row between"><h4 style="margin:0">'+esc(c==="Budapest"?"Budapest – kerületek":c+" megye – települések")+'</h4><button class="btn ghost sm" data-act="mapCounty" data-c="'+esc(c)+'">Eltávolítás</button></div><div class="chips" style="margin-top:8px"><button class="chipbtn '+(l.length===0?'on':'')+'" data-act="areaAll" data-c="'+esc(c)+'">'+(c==="Budapest"?"Egész Budapest":"Egész megye")+'</button>'+CITIES[c].map(x=>'<button class="chipbtn '+(l.includes(x)?'on':'')+'" data-act="areaCity" data-c="'+esc(c)+'" data-x="'+esc(x)+'">'+esc(c==="Budapest"?x+" ker.":x)+'</button>').join("")+'</div></div>'; }).join("") : '<div class="note" style="margin-top:10px">Kattintson a térképen azokra a megyékre (vagy a Budapest körre), ahol helyettesítést vállal. Utána leszűkítheti városokra, kerületekre.</div>';
+  return '<div class="page-head"><div><h1>Területem</h1><p class="muted">Az itt kijelölt helyeken működő gyógyszertárak látják a szabad idejét a naptárukban.</p></div></div>'+
+    '<div class="split"><div class="card">'+mapSvg({area:me.area})+'<div class="legend"><span><i style="background:var(--sky)"></i>teljes megye</span><span><i style="background:#8fd3f2"></i>csak kijelölt települések</span></div></div>'+
+    '<div><div class="card"><h2>Kijelölt terület</h2><p class="small">'+esc(areaSummary(me.area))+'</p><div class="grid g2"><div class="kpi" style="padding:0"><div class="v">'+reach.reg+'</div><div class="l">regisztrált patika látja</div></div><div class="kpi" style="padding:0"><div class="v">~'+reach.hph+'</div><div class="l">Hungaropharma-partnerpatika a területen</div></div></div>'+refine+'</div></div></div>';
+}
+
+function viewAvail(){
+  const me = ME();
+  const html = ds => {
+    let h = ""; const b = bookedOn("me", ds); const a = S.avail.me[ds];
+    if(b) h += '<span class="chip c-book">'+SLOTS[b.type].short+' · '+esc(ph(b.pharmacyId).name.split(" ")[0])+'</span>';
+    if(a) h += '<span class="chip c-av">'+esc(SLOTS[a.type].short)+(a.from!=null?' '+hstr(a.from)+'–'+hstr(a.to):'')+'</span>';
+    const rq = S.requests.find(r=>r.pharmacistId==="me" && r.status==="függő" && need(r.needId).date===ds);
+    if(rq) h += '<span class="chip c-pend">kérés</span>';
+    return h;
+  };
+  const ds = U.availDate; const a = ds ? S.avail.me[ds] : null;
+  const panel = !ds ? '<div class="card"><h2>Szabad idő megadása</h2><p class="muted">Kattintson egy napra, és adja meg, mikor vállal helyettesítést: délelőtt, délután, egész nap vagy ügyelet – pontos órákkal is.</p></div>'+bulkForm() :
+    '<div class="card"><h2>'+esc(fmtDate(ds))+'</h2>'+(ds<TODAY?'<p class="muted">Múltbeli nap.</p>':
+    (bookedOn("me",ds)?'<div class="note" style="background:#ecf8e6;border-color:#cdebbd;margin-bottom:10px">Erre a napra visszaigazolt foglalása van: <b>'+esc(ph(bookedOn("me",ds).pharmacyId).name)+'</b></div>':'')+
+    '<form class="form" data-form="setAvail"><div class="field"><span class="lab">Mikor ér rá?</span><div class="seg">'+[["","Nem érek rá"],...Object.entries(SLOTS).map(([k,s])=>[k,s.label])].map(([k,l])=>'<label><input type="radio" name="type" value="'+k+'" '+((a?a.type:"")===k?'checked':'')+'>'+l+'</label>').join("")+'</div></div>'+
+    '<div class="fgrid"><div class="field"><label class="lab" for="af">Ettől (opcionális)</label><input type="time" id="af" name="from" value="'+(a&&a.from!=null?hstr(a.from):'')+'"></div><div class="field"><label class="lab" for="at">Eddig (opcionális)</label><input type="time" id="at" name="to" value="'+(a&&a.to!=null?hstr(a.to):'')+'"></div></div>'+
+    '<p class="tiny muted">Alapértelmezés: délelőtt 8–13, délután 13–20, egész nap 8–20, ügyelet 20–8.</p><div class="row"><button class="btn" type="submit">Mentés</button><button class="btn ghost" type="button" data-act="availClose">Bezárás</button></div></form>')+'</div>';
+  return '<div class="page-head"><div><h1>Naptáram</h1><p class="muted">A területén lévő patikák ezt látják. A patikák részleges egyezésnél is megtalálják (pl. ha egész napra ér rá, de csak délutánra keresnek).</p></div><span class="row"><span class="small">Helyettesítés</span><label class="switch"><input type="checkbox" data-change="toggleLocum" '+(me.locum?'checked':'')+'><span class="small">'+(me.locum?'aktív':'szünetel')+'</span></label></span></div>'+
+    '<div class="split"><div class="card">'+monthNav("availMonth",U.availMonth)+calendar(U.availMonth,{act:"pickAvail",html},ds)+
+    '<div class="legend"><span><i style="background:#e5f4ff;border:1px solid #b9e0f5"></i>szabad (megadott elérhetőség)</span><span><i style="background:var(--warn-bg);border:1px solid #f6d9a8"></i>függő kérés</span><span><i style="background:#ecf8e6;border:1px solid #cdebbd"></i>visszaigazolt foglalás</span></div></div><div class="sticky">'+panel+'</div></div>';
+}
+function bulkForm(){
+  return '<div class="card"><h3>Gyors kitöltés</h3><form class="form" data-form="bulkAvail"><div class="field"><span class="lab">Napok</span><div class="chips">'+["H","K","Sze","Cs","P","Szo","V"].map((d,i)=>'<label class="chipbtn"><input type="checkbox" name="dow" value="'+((i+1)%7)+'" style="margin-right:4px">'+d+'</label>').join("")+'</div></div>'+
+    '<div class="field"><label class="lab" for="bt">Idősáv</label><select id="bt" name="type">'+Object.entries(SLOTS).map(([k,s])=>'<option value="'+k+'">'+s.label+'</option>').join("")+'</select></div>'+
+    '<div class="fgrid"><div class="field"><label class="lab" for="bf">Időszak kezdete</label><input type="date" id="bf" name="from" value="2026-12-01" min="'+TODAY+'" max="2027-01-31"></div><div class="field"><label class="lab" for="bto">Vége</label><input type="date" id="bto" name="to" value="2026-12-31" min="'+TODAY+'" max="2027-01-31"></div></div>'+
+    '<button class="btn sec" type="submit">Kitöltés</button></form></div>';
+}
+
+function viewPmRequests(){
+  const reqs = S.requests.filter(r=>r.pharmacistId==="me").sort((a,b)=>b.ts.localeCompare(a.ts));
+  const pend = reqs.filter(r=>r.status==="függő");
+  const bks = S.bookings.filter(b=>b.pharmacistId==="me").sort((a,b)=>a.date.localeCompare(b.date));
+  const up = bks.filter(b=>b.status==="visszaigazolt" && b.date>=TODAY), past = bks.filter(b=>b.status==="visszaigazolt" && b.date<TODAY);
+  const tab = ["pending","upcoming","past","history"].includes(U.bookTab) ? U.bookTab : "pending";
+  let body = "";
+  if(tab==="pending") body = pend.length ? pend.map(reqCard).join("") : '<div class="empty">Nincs függő kérés.</div>';
+  if(tab==="upcoming") body = up.length ? table(["Dátum","Idősáv","Gyógyszertár","Telefon",""], up.map(b=>[fmtDate(b.date),slotLabel(b),ph(b.pharmacyId).name+" – "+placeStr(ph(b.pharmacyId)),ph(b.pharmacyId).phone,'<button class="btn danger sm" data-act="cancelBooking" data-id="'+b.id+'">Lemondás</button>'])) : '<div class="empty">Nincs közelgő foglalás.</div>';
+  if(tab==="past") body = past.length ? table(["Dátum","Gyógyszertár","Órák","Pont","Patika értékelése"], past.map(b=>{const rv=S.reviews.find(r=>r.bookingId===b.id && r.fromRole==="pharmacist"); return [fmtDate(b.date), ph(b.pharmacyId).name, slotHours(b)+" óra", "+"+slotHours(b), rv?stars(rv.stars):'<button class="btn green sm" data-act="rate" data-id="'+b.id+'">Értékelés</button>'];})) : '<div class="empty">Nincs teljesített helyettesítés.</div>';
+  if(tab==="history") body = reqs.length ? table(["Érkezett","Gyógyszertár","Igény","Állapot"], reqs.map(r=>{const n=need(r.needId); return [ago(r.ts), ph(n.pharmacyId).name, fmtDate(n.date)+" · "+SLOTS[n.type].label, statusTag(r.status)];})) : '<div class="empty">Nincs kérés.</div>';
+  return '<div class="page-head"><div><h1>Kérések és foglalások</h1><p class="muted">Foglalási kérést mindig egy patika küld Önnek; Ön elfogadja vagy elutasítja.</p></div></div>'+
+    '<div class="card"><div class="tabs">'+[["pending","Függő ("+pend.length+")"],["upcoming","Közelgő ("+up.length+")"],["past","Teljesített ("+past.length+")"],["history","Összes kérés"]].map(([k,l])=>'<button class="'+(tab===k?'on':'')+'" data-act="bookTab" data-k="'+k+'">'+l+'</button>').join("")+'</div>'+body+'</div>';
+}
+
+function viewCard(){
+  const me = ME(); const reach = partnerReach(me.area); const r = ratingOf("pharmacist","me");
+  return '<div class="page-head"><div><h1>Névjegyem</h1><p class="muted">Egy kattintással elküldheti bemutatkozó névjegyét a területén működő összes gyógyszertárnak – a nem regisztrált Hungaropharma-partnerpatikák e-mailben kapják meg.</p></div></div>'+
+    '<div class="grid g2"><div>'+profileCard(me,r)+'</div><div class="card"><h2>Névjegy küldése</h2><dl class="kv"><dt>Terület</dt><dd>'+esc(areaSummary(me.area))+'</dd><dt>Regisztrált patikák</dt><dd>'+reach.reg+' patika (értesítés a rendszerben)</dd><dt>Partnerpatikák</dt><dd>~'+reach.hph+' Hungaropharma-partner (e-mailben)</dd><dt>Utolsó küldés</dt><dd>'+(me.cardSentAt?esc(ago(me.cardSentAt)):"még nem küldte el")+'</dd></dl>'+
+    (Object.keys(me.area).length ? '<button class="btn" style="margin-top:14px" data-act="sendCard">'+ic("card")+' Névjegy küldése '+(reach.reg+reach.hph)+' patikának</button>' : '<div class="note warn" style="margin-top:12px">Előbb jelölje ki a területét.</div>')+
+    '<hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Körüzenet a patikáknak</h3><p class="small muted">Pl. „Decemberben még vannak szabad napjaim.” – egy üzenet a területén lévő összes regisztrált patikának.</p><form class="form" data-form="broadcast"><textarea name="text" required placeholder="Üzenet szövege…"></textarea><button class="btn sec" type="submit">Küldés a terület patikáinak</button></form></div></div>';
+}
+function profileCard(p, r){
+  return '<div class="profile-card"><div class="pc-h"><span class="avatar lg" style="background:#fff">'+initials(p.name)+'</span><div><h3>'+esc(p.name)+'</h3><div class="small" style="color:#cfe3ff">Gyógyszerész · '+p.years+' év tapasztalat</div></div></div><div class="pc-b"><p>'+esc(p.bio)+'</p><dl class="kv"><dt>Telefon</dt><dd>'+esc(p.phone)+'</dd><dt>Terület</dt><dd>'+esc(areaSummary(p.area))+'</dd><dt>Óradíj</dt><dd>'+rateHtml(p,true)+'</dd><dt>Forma</dt><dd>'+EMPLOY[p.employ]+'</dd><dt>Értékelés</dt><dd>'+stars(r.avg,r.n)+'</dd><dt>Pontok</dt><dd>'+pointsOf(p)+'</dd></dl></div></div>';
+}
+
+/* ============================================================
+   KÖZÖS: állás, adásvétel, apró, toplista, üzenetek, profil
+   ============================================================ */
+function jobCard(j, mode){
+  const p = ph(j.pharmacyId); const applied = j.applicants.includes("me");
+  return '<div class="card lst-card"><div class="row between"><h3 style="margin:0">'+esc(j.title)+'</h3><span class="tag">'+j.hours+' óra/hét</span></div><div class="small"><b>'+esc(p.name)+'</b> · '+esc(placeStr(j))+'</div><p class="small muted" style="margin:0">'+esc(j.desc)+'</p><dl class="kv"><dt>Bér</dt><dd>'+esc(j.salary||"Megegyezés szerint")+'</dd><dt>Kezdés</dt><dd>'+esc(fmtDate(j.start,false))+'</dd></dl>'+
+    '<div class="row">'+(mode==="guest"?'<button class="btn sm" data-act="needLogin">Jelentkezem</button>':
+      mode==="pharmacist" ? (applied?'<span class="tag green">Jelentkezett</span>':'<button class="btn sm" data-act="apply" data-id="'+j.id+'">Jelentkezem</button>')+'<button class="btn ghost sm" data-act="newMsg" data-to="pharmacy:'+j.pharmacyId+'" data-subj="'+esc(j.title)+'">Kérdésem van</button>' :
+      mode==="own" ? '<span class="tag">'+j.applicants.length+' jelentkező</span>'+j.applicants.map(a=>'<button class="btn ghost sm" data-act="profile" data-id="'+a+'">'+esc(pm(a).name)+'</button>').join("")+'<button class="btn danger sm" data-act="delJob" data-id="'+j.id+'">Törlés</button>' : '')+
+    '</div></div>';
+}
+function viewJobs(){
+  const r = role();
+  if(r==="guest") return '<div class="page-head"><div><h1>Állások</h1><p class="muted">Főállású gyógyszerészi állások. Jelentkezni belépés után lehet.</p></div></div><div class="grid g2">'+S.jobs.map(j=>jobCard(j,"guest")).join("")+'</div>';
+  if(r==="pharmacist"){
+    const me = ME();
+    return '<div class="page-head"><div><h1>Állások</h1><p class="muted">Főállású gyógyszerészi állások. Ha bekapcsolja, a patikák a jelöltkeresőben is megtalálják.</p></div><label class="switch"><input type="checkbox" data-change="toggleJob" '+(me.openToJob?'checked':'')+'>Nyitott vagyok főállásra</label></div>'+
+      '<div class="grid g2">'+S.jobs.map(j=>jobCard(j,"pharmacist")).join("")+'</div>';
+  }
+  const tab = U.jobTab;
+  const own = S.jobs.filter(j=>j.pharmacyId==="ph1");
+  let body = "";
+  if(tab==="browse") body = own.length ? '<div class="grid g2">'+own.map(j=>jobCard(j,"own")).join("")+'</div>' : '<div class="empty">Nincs aktív álláshirdetése.</div>';
+  if(tab==="new") body = jobForm();
+  if(tab==="cands"){ const c = S.pharmacists.filter(p=>p.openToJob); body = '<p class="muted">Gyógyszerészek, akik jelezték, hogy nyitottak főállásra.</p><div class="grid g2">'+c.map(p=>{const rr=ratingOf("pharmacist",p.id); return '<div class="card"><div class="row"><span class="avatar">'+initials(p.name)+'</span><div style="flex:1"><b>'+esc(p.name)+'</b><div class="small">'+stars(rr.avg,rr.n)+' · '+p.years+' év tapasztalat</div></div></div><p class="small muted" style="margin-top:8px">'+esc(p.bio)+'</p><div class="small">Terület: '+esc(areaSummary(p.area))+'</div><div class="row" style="margin-top:10px"><button class="btn sm" data-act="newMsg" data-to="pharmacist:'+p.id+'" data-subj="Állásajánlat">Kapcsolatfelvétel</button><span class="small">'+ic("phone",13)+' '+esc(p.phone)+'</span></div></div>';}).join("")+'</div>'; }
+  if(tab==="all") body = '<div class="grid g2">'+S.jobs.map(j=>jobCard(j, j.pharmacyId==="ph1"?"own":"view")).join("")+'</div>';
+  return '<div class="page-head"><div><h1>Állás</h1><p class="muted">Hirdessen főállású gyógyszerészi állást, vagy keressen jelöltet.</p></div></div><div class="card"><div class="tabs">'+[["browse","Hirdetéseim ("+own.length+")"],["new","Új álláshirdetés"],["cands","Jelöltkereső"],["all","Összes állás"]].map(([k,l])=>'<button class="'+(tab===k?'on':'')+'" data-act="jobTab" data-k="'+k+'">'+l+'</button>').join("")+'</div>'+body+'</div>';
+}
+function jobForm(){
+  return '<form class="form" data-form="addJob"><div class="fgrid">'+
+    '<div class="field"><label class="lab" for="jt">Munkakör <span class="req">*</span></label><select id="jt" name="title">'+JOB_TITLES.map(t=>'<option>'+t+'</option>').join("")+'</select></div>'+
+    '<div class="field"><label class="lab" for="jh">Heti óraszám <span class="req">*</span></label><input type="number" id="jh" name="hours" value="40" min="4" max="48" required></div>'+
+    placeFields("j", MYPH())+
+    '<div class="field"><label class="lab" for="js">Bérsáv (opcionális)</label><input type="text" id="js" name="salary" placeholder="pl. 850 000 – 950 000 Ft bruttó"></div>'+
+    '<div class="field"><label class="lab" for="jst">Kezdés <span class="req">*</span></label><input type="date" id="jst" name="start" value="2027-01-15" required></div>'+
+    '<div class="field full"><label class="lab" for="jd">Leírás <span class="req">*</span></label><textarea id="jd" name="desc" required maxlength="2000" placeholder="Feladatok, beosztás, elvárások, amit kínálnak…"></textarea></div>'+
+    '</div><div class="row"><button class="btn" type="submit">Álláshirdetés közzététele</button></div></form>';
+}
+function placeFields(pfx, def, opt={}){
+  def = def || {}; const c = def.county || "Budapest";
+  const list = CITIES[c];
+  return '<div class="field"><label class="lab" for="'+pfx+'c">Megye <span class="req">*</span></label><select id="'+pfx+'c" name="county" data-change="countySel" data-pfx="'+pfx+'" required>'+COUNTIES.map(x=>'<option'+(x===c?' selected':'')+'>'+x+'</option>').join("")+'</select></div>'+
+    '<div class="field" id="'+pfx+'cityWrap">'+cityField(pfx, c, c==="Budapest"?def.district:def.city, opt)+'</div>';
+}
+function cityField(pfx, c, val, opt={}){
+  if(c==="Budapest") return '<label class="lab" for="'+pfx+'d">Kerület <span class="req">*</span></label><select id="'+pfx+'d" name="district" required>'+BP_DISTRICTS.map(d=>'<option'+(d===val?' selected':'')+'>'+d+'</option>').join("")+'</select>';
+  return '<label class="lab" for="'+pfx+'t">Település</label><select id="'+pfx+'t" name="city">'+(opt.allowNone!==false?'<option value="">Nem adom meg</option>':'')+CITIES[c].map(x=>'<option'+(x===val?' selected':'')+'>'+x+'</option>').join("")+'</select>';
+}
+
+/* ----- patika adásvétel ----- */
+function viewSales(){
+  const r = role();
+  const tab = r==="pharmacy" ? U.saleTab : "browse";
+  const tabs = r==="pharmacy" ? '<div class="tabs">'+[["browse","Eladó patikák"],["mine","Hirdetéseim"],["new",U.editSale?"Hirdetés szerkesztése":"Patika eladása – új hirdetés"]].map(([k,l])=>'<button class="'+(tab===k?'on':'')+'" data-act="saleTab" data-k="'+k+'">'+l+'</button>').join("")+'</div>' : "";
+  let body = "";
+  if(tab==="browse") body = saleBrowse();
+  if(tab==="mine"){ const mine = S.sales.filter(s=>s.owner==="ph1"); body = mine.length ? '<div class="grid g3">'+mine.map(s=>saleCard(s,true)).join("")+'</div>' : '<div class="empty">Még nincs hirdetése. <button class="btn sm" data-act="saleTab" data-k="new">Hirdetés feladása</button></div>'; }
+  if(tab==="new") body = saleForm(U.editSale ? S.sales.find(s=>s.id===U.editSale) : null);
+  return '<div class="page-head"><div><h1>Patika adásvétel</h1><p class="muted">Eladó és kiadó gyógyszertárak. A legfontosabb adat a nettó havi árbevétel; az irányár nem kötelező.</p></div></div>'+(tabs?'<div class="card">'+tabs+body+'</div>':body);
+}
+function saleBrowse(){
+  const f = U.saleFilt;
+  let l = S.sales.filter(s=>s.status==="aktív");
+  if(f.county) l = l.filter(s=>s.county===f.county);
+  if(f.minRev) l = l.filter(s=>s.revenue>=Number(f.minRev)*1e6);
+  if(f.maxRev) l = l.filter(s=>s.revenue<=Number(f.maxRev)*1e6);
+  if(f.maxPrice) l = l.filter(s=>s.price==null || s.price<=Number(f.maxPrice)*1e6);
+  if(f.property) l = l.filter(s=>s.property===f.property);
+  if(f.phType) l = l.filter(s=>s.phType===f.phType);
+  return '<div class="card" style="margin-bottom:14px"><div class="grid g3">'+
+    '<div class="field"><label class="lab" for="sfc">Megye</label><select id="sfc" data-change="saleFilt" data-k="county"><option value="">Összes</option>'+COUNTIES.map(c=>'<option'+(f.county===c?' selected':'')+'>'+c+'</option>').join("")+'</select></div>'+
+    '<div class="field"><span class="lab">Nettó havi árbevétel (M Ft)</span><div class="row" style="flex-wrap:nowrap"><input type="number" min="0" placeholder="min" value="'+esc(f.minRev)+'" data-change="saleFilt" data-k="minRev" aria-label="Minimum árbevétel"><input type="number" min="0" placeholder="max" value="'+esc(f.maxRev)+'" data-change="saleFilt" data-k="maxRev" aria-label="Maximum árbevétel"></div></div>'+
+    '<div class="field"><label class="lab" for="sfp">Max. irányár (M Ft)</label><input id="sfp" type="number" min="0" value="'+esc(f.maxPrice)+'" data-change="saleFilt" data-k="maxPrice"></div>'+
+    '<div class="field"><label class="lab" for="sfi">Ingatlan</label><select id="sfi" data-change="saleFilt" data-k="property"><option value="">Mindegy</option><option value="sajat"'+(f.property==="sajat"?' selected':'')+'>Ingatlannal együtt</option><option value="berelt"'+(f.property==="berelt"?' selected':'')+'>Bérelt helyiség</option></select></div>'+
+    '<div class="field"><label class="lab" for="sft">Gyógyszertár típusa</label><select id="sft" data-change="saleFilt" data-k="phType"><option value="">Mindegy</option>'+PH_TYPES.map(t=>'<option'+(f.phType===t?' selected':'')+'>'+t+'</option>').join("")+'</select></div>'+
+    '<div class="field" style="justify-content:flex-end"><button class="btn sec" data-act="saveSearch">'+ic("bell",16)+' Keresés mentése, értesítést kérek</button></div>'+
+    '</div></div>'+(l.length ? '<div class="grid g3">'+l.map(s=>saleCard(s,false)).join("")+'</div>' : '<div class="empty">Nincs a szűrésnek megfelelő hirdetés.</div>');
+}
+function saleLoc(s){ if(s.countyOnly || (!s.city && s.county!=="Budapest")) return s.county+" megye"; return s.county==="Budapest" ? "Budapest "+s.district+" kerület" : s.city+", "+s.county+" m."; }
+function salePrice(s){ return s.price ? mft(s.price) : "Ár megegyezés szerint"; }
+function saleCard(s, own){
+  return '<div class="card lst-card"><div class="img-ph">'+(s.images?ic("img")+'<span class="small" style="margin-left:6px">'+s.images+' kép</span>':ic("shop"))+'</div><div class="row between"><span class="tag '+(s.kind==="Eladó"?"":"grey")+'">'+esc(s.kind)+'</span><span class="tiny muted">'+esc(s.phType)+'</span></div><h3 style="margin:0">'+esc(s.title)+'</h3><div class="small muted">'+esc(saleLoc(s))+'</div>'+
+    '<dl class="kv"><dt>Nettó havi árbevétel</dt><dd>'+mft(s.revenue)+'</dd><dt>Éves (×12)</dt><dd>'+mft(s.revenue*12)+'</dd><dt>Ingatlan</dt><dd>'+(s.property==="sajat"?"Ingatlannal együtt"+(s.flat?", lakással":""):"Bérelt"+(s.rent?" ("+mft(s.rent)+"/hó)":""))+'</dd></dl>'+
+    '<div class="price">'+esc(salePrice(s))+'</div><div class="row">'+(own?'<span class="tag '+(s.status==="aktív"?"green":"grey")+'">'+esc(s.status)+'</span><button class="btn sec sm" data-act="editSale" data-id="'+s.id+'">Szerkesztés</button><button class="btn ghost sm" data-act="saleDetail" data-id="'+s.id+'">Előnézet</button>':'<button class="btn sm" data-act="saleDetail" data-id="'+s.id+'">Részletek</button>')+'</div></div>';
+}
+function saleDetail(s){
+  const logged = role()!=="guest";
+  const contact = s.anonymous ? '<div class="note">Anonim hirdetés – a hirdető adatai rejtettek. Üzenetét a platform továbbítja.</div>' :
+    (logged ? '<dl class="kv"><dt>Kapcsolattartó</dt><dd>'+esc(s.contactName)+'</dd><dt>Telefon</dt><dd>'+esc(s.phone)+'</dd><dt>E-mail</dt><dd>'+esc(s.email)+'</dd></dl>' : '<div class="note">A kapcsolattartó adatai belépés után láthatók.</div>');
+  const act = !logged ? '<button class="btn" data-act="needLogin">Belépés az érdeklődéshez</button>' : (s.owner==="ph1" && role()==="pharmacy" ? '' : '<button class="btn" data-act="saleInquire" data-id="'+s.id+'">Érdeklődöm</button>');
+  modal('<div class="mh"><div><span class="tag">'+esc(s.kind)+'</span><h2 style="margin-top:6px">'+esc(s.title)+'</h2><div class="muted small">'+esc(saleLoc(s))+' · '+esc(s.phType)+' · feladva: '+esc(fmtDate(s.created,false))+'</div></div><button class="x" data-act="closeModal" aria-label="Bezárás">×</button></div>'+
+    '<div class="grid g2"><div><h3>Pénzügyi adatok</h3><dl class="kv"><dt>Irányár</dt><dd>'+esc(salePrice(s))+'</dd><dt>Nettó havi árbevétel</dt><dd>'+mft(s.revenue)+'</dd><dt>Éves forgalom (×12)</dt><dd>'+mft(s.revenue*12)+'</dd><dt>Ingatlan</dt><dd>'+(s.property==="sajat"?"Ingatlannal együtt":"Bérelt helyiség")+'</dd>'+(s.property==="sajat"?'<dt>Ingatlan mérete</dt><dd>'+(s.propSqm?s.propSqm+" m²":"–")+'</dd><dt>Lakás</dt><dd>'+(s.flat?"Van":"Nincs")+'</dd>':'<dt>Bérleti díj</dt><dd>'+(s.rent?mft(s.rent)+"/hó":"–")+'</dd>')+'<dt>Átadás</dt><dd>'+(s.handover?esc(fmtDate(s.handover,false)):"Megegyezés szerint")+'</dd></dl></div>'+
+    '<div><h3>A patika adatai</h3><dl class="kv"><dt>Alapterület</dt><dd>'+(s.sqm?s.sqm+" m²":"–")+'</dd><dt>Foglalkoztatottak</dt><dd>'+(s.staff||"–")+'</dd><dt>Nyitvatartás</dt><dd>'+esc(s.hours||"–")+'</dd></dl></div></div>'+
+    '<h3 style="margin-top:14px">Leírás</h3><p>'+esc(s.desc)+'</p><h3>Kapcsolat</h3>'+contact+'<div class="mf">'+act+'</div>', true);
+}
+function saleForm(s){
+  s = s || {kind:"Eladó",phType:PH_TYPES[0],county:MYPH().county,district:MYPH().district,city:"",property:"berelt",contactName:MYPH().contact,phone:MYPH().phone,email:MYPH().email,expires:addDays(TODAY,60)};
+  const v = k => esc(s[k] ?? "");
+  return '<form class="form" data-form="saveSale" novalidate>'+
+  '<div class="fsec"><h3>Alapadatok</h3><div class="fgrid">'+
+    '<div class="field full"><label class="lab" for="st">Cím <span class="req">*</span></label><input type="text" id="st" name="title" maxlength="200" required value="'+v("title")+'" placeholder="pl. Jól bejáratott patika a belvárosban"></div>'+
+    '<div class="field"><label class="lab" for="sk">Hirdetés típusa</label><select id="sk" name="kind"><option'+(s.kind==="Eladó"?' selected':'')+'>Eladó</option><option'+(s.kind==="Kiadó"?' selected':'')+'>Kiadó</option></select></div>'+
+    '<div class="field"><label class="lab" for="sp">Gyógyszertár típusa <span class="req">*</span></label><select id="sp" name="phType">'+PH_TYPES.map(t=>'<option'+(s.phType===t?' selected':'')+'>'+t+'</option>').join("")+'</select></div>'+
+    '<div class="field"><label class="lab" for="se">Lejárat <span class="req">*</span></label><input type="date" id="se" name="expires" required value="'+v("expires")+'"></div>'+
+  '</div></div>'+
+  '<div class="fsec"><h3>Helyszín</h3><div class="fgrid">'+placeFields("s", s)+
+    '<div class="field"><label class="lab" for="sz">Irányítószám</label><input type="text" id="sz" name="zip" inputmode="numeric" maxlength="4" value="'+v("zip")+'"></div>'+
+    '<div class="field"><label class="lab" for="ss">Utca, házszám</label><input type="text" id="ss" name="street" value="'+v("street")+'"></div>'+
+    '<label class="check"><input type="checkbox" name="showExact" '+(s.showExact?'checked':'')+'> Pontos cím megjelenítése</label>'+
+    '<label class="check"><input type="checkbox" name="countyOnly" '+(s.countyOnly?'checked':'')+'> Település helyett csak a megye jelenjen meg</label>'+
+    '<p class="tiny muted field full">A megye kötelező, Budapesten a kerület is. A pontosítást a leírásba is beírhatja.</p>'+
+  '</div></div>'+
+  '<div class="fsec"><h3>A patika adatai</h3><div class="fgrid">'+
+    '<div class="field"><label class="lab" for="sq">Alapterület (m²)</label><input type="number" id="sq" name="sqm" min="0" value="'+v("sqm")+'"></div>'+
+    '<div class="field"><label class="lab" for="sf">Foglalkoztatottak száma</label><input type="number" id="sf" name="staff" min="0" value="'+v("staff")+'"></div>'+
+    '<div class="field full"><label class="lab" for="sh">Nyitvatartás</label><input type="text" id="sh" name="hours" value="'+v("hours")+'" placeholder="pl. H–P 8–19, Szo 8–13"></div>'+
+  '</div></div>'+
+  '<div class="fsec"><h3>Pénzügyi adatok</h3><div class="fgrid">'+
+    '<div class="field"><label class="lab" for="srv">Nettó havi árbevétel (Ft) <span class="req">*</span></label><input type="number" id="srv" name="revenue" min="0" step="10000" required value="'+v("revenue")+'" data-change="calcYear"></div>'+
+    '<div class="field"><label class="lab" for="syr">Éves forgalom (számított, ×12)</label><input type="text" id="syr" readonly value="'+(s.revenue?mft(s.revenue*12):"")+'"></div>'+
+    '<div class="field"><label class="lab" for="spr">Irányár (Ft)</label><input type="number" id="spr" name="price" min="0" step="100000" value="'+v("price")+'"><span class="tiny muted">Az irányár megadása erősen javasolt.</span></div>'+
+    '<label class="check" style="align-self:center"><input type="checkbox" name="negotiable" '+(s.negotiable?'checked':'')+'> Nem adok meg irányárat – „Ár megegyezés szerint”</label>'+
+    '<div class="field full"><span class="lab">Ingatlan</span><div class="seg"><label><input type="radio" name="property" value="berelt" '+(s.property!=="sajat"?'checked':'')+' data-change="propSel">Bérelt helyiség</label><label><input type="radio" name="property" value="sajat" '+(s.property==="sajat"?'checked':'')+' data-change="propSel">Ingatlannal együtt</label></div></div>'+
+    '<div class="field" data-prop="berelt" '+(s.property==="sajat"?'hidden':'')+'><label class="lab" for="sr">Bérleti díj (Ft/hó)</label><input type="number" id="sr" name="rent" min="0" value="'+v("rent")+'"></div>'+
+    '<div class="field" data-prop="sajat" '+(s.property!=="sajat"?'hidden':'')+'><label class="lab" for="sps">Ingatlan alapterülete (m²)</label><input type="number" id="sps" name="propSqm" min="0" value="'+v("propSqm")+'"></div>'+
+    '<label class="check" data-prop="sajat" '+(s.property!=="sajat"?'hidden':'')+'><input type="checkbox" name="flat" '+(s.flat?'checked':'')+'> Lakás is tartozik hozzá</label>'+
+    '<div class="field"><label class="lab" for="sho">Átadás tervezett időpontja</label><input type="date" id="sho" name="handover" value="'+v("handover")+'"></div>'+
+  '</div></div>'+
+  '<div class="fsec"><h3>Leírás <span class="req">*</span></h3><textarea name="desc" maxlength="2000" required placeholder="A patika bemutatása, forgalom, csapat, berendezés, az átadás feltételei…">'+v("desc")+'</textarea></div>'+
+  '<div class="fsec"><h3>Képek</h3><p class="small muted">Legfeljebb 10 kép, egyenként max. 10 MB (JPG, PNG, WebP). A demóban a képek nem töltődnek fel, csak a darabszám rögzül.</p><label class="btn sec sm">'+ic("img",16)+' Képek kiválasztása<input type="file" name="images" accept="image/*" multiple hidden data-change="imgCount"></label> <span class="small" id="imgcnt">'+(s.images?s.images+" kép":"Nincs kiválasztott kép")+'</span></div>'+
+  '<div class="fsec"><h3>Kapcsolat</h3><div class="fgrid">'+
+    '<div class="field"><label class="lab" for="scn">Kapcsolattartó neve <span class="req">*</span></label><input type="text" id="scn" name="contactName" required value="'+v("contactName")+'"></div>'+
+    '<div class="field"><label class="lab" for="sph">Telefonszám <span class="req">*</span></label><input type="tel" id="sph" name="phone" required value="'+v("phone")+'"></div>'+
+    '<div class="field"><label class="lab" for="sem">E-mail-cím <span class="req">*</span></label><input type="email" id="sem" name="email" required value="'+v("email")+'"></div>'+
+    '<div class="field"><label class="lab" for="sne">Értesítési e-mail-cím</label><input type="email" id="sne" name="notifEmail" value="'+v("notifEmail")+'"></div>'+
+    '<label class="check full"><input type="checkbox" name="anonymous" '+(s.anonymous?'checked':'')+'> Anonim hirdetés (a kapcsolattartó adatai rejtve maradnak, az érdeklődés a platformon érkezik)</label>'+
+  '</div></div>'+
+  '<label class="check"><input type="checkbox" name="aszf" required '+(s.id?'checked':'')+'> A beküldéssel elfogadom az érvényben lévő Általános Szerződési Feltételeket.</label>'+
+  '<div class="err" id="saleErr" role="alert"></div>'+
+  '<div class="row between"><button class="btn sec" type="submit" name="mode" value="draft">Mentés piszkozatként</button><button class="btn" type="submit" name="mode" value="publish">Közzététel</button></div></form>';
+}
+
+/* ----- apróhirdetések ----- */
+function viewAds(){
+  const r = role(); let l = S.ads.slice().sort((a,b)=>b.created.localeCompare(a.created));
+  if(U.adCat) l = l.filter(a=>a.cat===U.adCat); if(U.adKind) l = l.filter(a=>a.kind===U.adKind);
+  return '<div class="page-head"><div><h1>Apróhirdetések</h1><p class="muted">Patikai bútor, eszköz, szolgáltatás – nyilvános, belépés nélkül is böngészhető. Értékelés nincs, a hirdető sikeres ügyleteinek száma látszik.</p></div>'+(r!=="guest"?'<button class="btn" data-act="newAd">'+ic("plus")+' Hirdetés feladása</button>':'')+'</div>'+
+    '<div class="row" style="margin-bottom:14px"><div class="chips"><button class="chipbtn '+(!U.adCat?'on':'')+'" data-act="adCat" data-k="">Összes</button>'+Object.entries(AD_CATS).map(([k,v])=>'<button class="chipbtn '+(U.adCat===k?'on':'')+'" data-act="adCat" data-k="'+k+'">'+v+'</button>').join("")+'</div><span class="sp" style="flex:1"></span><div class="seg"><label><input type="radio" name="adk" value="" data-change="adKind" '+(!U.adKind?'checked':'')+'>Mind</label><label><input type="radio" name="adk" value="Kínál" data-change="adKind" '+(U.adKind==="Kínál"?'checked':'')+'>Kínál</label><label><input type="radio" name="adk" value="Keres" data-change="adKind" '+(U.adKind==="Keres"?'checked':'')+'>Keres</label></div></div>'+
+    (l.length ? '<div class="grid g3">'+l.map(a=>'<div class="card lst-card"><div class="row between"><span class="tag '+(a.kind==="Keres"?"warn":"")+'">'+a.kind+'</span><span class="tiny muted">'+esc(AD_CATS[a.cat])+'</span></div><h3 style="margin:0">'+esc(a.title)+'</h3><div class="small muted">'+esc(placeStr(a))+' · '+esc(fmtDate(a.created,false))+'</div><p class="small" style="margin:0">'+esc(a.desc)+'</p><div class="price">'+(a.price?ft(a.price):'<span class="muted small">Ár: megegyezés szerint</span>')+'</div><div class="small">'+esc(a.contact)+' · '+ic("phone",13)+' '+esc(a.phone)+'</div><div class="row between"><span class="tag grey">'+a.deals+' sikeres ügylet</span>'+(a.owner===meKey()?'<button class="btn ghost sm" data-act="adDeal" data-id="'+a.id+'">Sikeres ügyletnek jelölöm</button>':'')+'</div></div>').join("")+'</div>' : '<div class="empty">Nincs ilyen hirdetés.</div>');
+}
+
+/* ----- toplista ----- */
+function viewTop(){
+  let l = S.pharmacists.filter(p=>p.locum).map(p=>({p, pts:pointsOf(p), r:ratingOf("pharmacist",p.id)}));
+  if(U.topCounty) l = l.filter(x=>x.p.area[U.topCounty]);
+  l.sort((a,b)=> U.topSort==="points" ? b.pts-a.pts : (b.r.avg-a.r.avg) || (b.r.n-a.r.n));
+  const guest = role()==="guest";
+  const nm = p => guest ? p.name.replace(/^(Dr\.\s*)?(\S+)\s+(\S+).*/, (m,d,a,b)=>(d||"")+a+" "+b[0]+".") : p.name;
+  return '<div class="page-head"><div><h1>Toplista</h1><p class="muted">Helyettesítésért 1 pont jár óránként. A patikák a foglalás után 1–5 csillaggal értékelnek.</p></div></div>'+
+    '<div class="card"><div class="row" style="margin-bottom:12px"><div class="seg"><label><input type="radio" name="ts" value="points" data-change="topSort" '+(U.topSort==="points"?'checked':'')+'>Legtöbb pont</label><label><input type="radio" name="ts" value="rating" data-change="topSort" '+(U.topSort==="rating"?'checked':'')+'>Legjobb értékelés</label></div><select data-change="topCounty" aria-label="Megye" style="max-width:260px"><option value="">Minden megye</option>'+COUNTIES.map(c=>'<option'+(U.topCounty===c?' selected':'')+'>'+c+'</option>').join("")+'</select></div>'+
+    table(["#","Gyógyszerész","Terület","Pont","Értékelés"], l.map((x,i)=>[String(i+1), (x.p.id==="me"&&!guest?'<b>'+esc(nm(x.p))+' (Ön)</b>':nm(x.p)), areaSummary(x.p.area), '<b>'+x.pts+'</b>', stars(x.r.avg,x.r.n)]))+
+    (guest?'<p class="tiny muted" style="margin-top:10px">A teljes nevek és az elérhetőségek belépés után láthatók.</p>':'')+'</div>';
+}
+
+/* ----- üzenetek ----- */
+function viewMessages(){
+  const me = meKey(); const ths = S.threads.filter(t=>t.a===me||t.b===me).sort((a,b)=>b.msgs[b.msgs.length-1].ts.localeCompare(a.msgs[a.msgs.length-1].ts));
+  const cur = ths.find(t=>t.id===U.msgThread) || ths[0];
+  if(cur && cur.unreadFor===me){ cur.unreadFor=null; save(); }
+  const other = t => t.a===me ? t.b : t.a;
+  return '<div class="page-head"><div><h1>Üzenetek</h1><p class="muted">Tartsa a kapcsolatot a rendszerben – így egy üzenettel több partnernek is írhat.</p></div>'+(role()==="pharmacist"?'<a class="btn sec" href="#/card">Körüzenet a patikáknak</a>':'')+'</div>'+
+    '<div class="split"><div class="card"><div class="list">'+(ths.length? ths.map(t=>'<div class="li" data-act="openThread" data-id="'+t.id+'" style="cursor:pointer;'+(cur&&t.id===cur.id?'background:var(--sky-3);':'')+'padding-left:8px;border-radius:8px"><span class="avatar">'+initials(partyName(other(t)))+'</span><div class="grow"><b>'+esc(partyName(other(t)))+'</b><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(t.subject)+' – '+esc(t.msgs[t.msgs.length-1].text)+'</div></div><span class="tiny muted">'+esc(ago(t.msgs[t.msgs.length-1].ts))+'</span></div>').join("") : '<div class="empty">Nincs üzenet.</div>')+'</div></div>'+
+    '<div class="card">'+(cur? '<div class="row between"><div><h2 style="margin:0">'+esc(partyName(other(cur)))+'</h2><div class="small muted">'+esc(cur.subject)+' · '+ic("phone",13)+' '+esc(partyPhone(other(cur)))+'</div></div></div><div class="thread" style="margin:14px 0">'+cur.msgs.map(m=>'<div class="msg'+(m.from===me?' me':'')+'">'+esc(m.text)+'<div class="t">'+esc(ago(m.ts))+'</div></div>').join("")+'</div><form class="row" data-form="sendMsg" data-id="'+cur.id+'" style="flex-wrap:nowrap"><input type="text" name="text" placeholder="Üzenet…" required aria-label="Üzenet"><button class="btn" type="submit">Küldés</button></form>' : '<div class="empty">Válasszon beszélgetést.</div>')+'</div></div>';
+}
+
+/* ----- profil ----- */
+function viewProfile(){
+  if(role()==="pharmacy"){
+    const p = MYPH(); const r = ratingOf("pharmacy","ph1");
+    return '<div class="page-head"><div><h1>Patika adatai</h1><p class="muted">Ezeket az adatokat látják a helyettesek. A kapcsolattartó telefonszáma kötelező.</p></div><div>'+stars(r.avg,r.n)+'</div></div>'+
+      '<div class="card"><form class="form" data-form="savePh" novalidate><div class="fgrid">'+
+      '<div class="field"><label class="lab" for="pn">Gyógyszertár neve <span class="req">*</span></label><input type="text" id="pn" name="name" required value="'+esc(p.name)+'"></div>'+
+      '<div class="field"><label class="lab" for="pt">Típus</label><select id="pt" name="type">'+PH_TYPES.map(t=>'<option'+(p.type===t?' selected':'')+'>'+t+'</option>').join("")+'</select></div>'+
+      '<div class="field full"><label class="lab" for="pa">Cím</label><input type="text" id="pa" name="address" value="'+esc(p.address)+'"></div>'+
+      '<div class="field"><label class="lab" for="pc">Kapcsolattartó <span class="req">*</span></label><input type="text" id="pc" name="contact" required value="'+esc(p.contact)+'"></div>'+
+      '<div class="field"><label class="lab" for="pp">Kapcsolattartó telefonszáma <span class="req">*</span></label><input type="tel" id="pp" name="phone" required value="'+esc(p.phone)+'"></div>'+
+      '<div class="field"><label class="lab" for="pe">E-mail</label><input type="email" id="pe" name="email" value="'+esc(p.email)+'"></div>'+
+      '<div class="field"><label class="lab" for="pne">Értesítési e-mail</label><input type="email" id="pne" name="notifEmail" value="'+esc(p.notifEmail||p.email)+'"></div>'+
+      '</div><div class="err" id="profErr" role="alert"></div><div class="row"><button class="btn" type="submit">Mentés</button></div></form></div>';
+  }
+  const me = ME();
+  return '<div class="page-head"><div><h1>Profilom</h1><p class="muted">A telefonszám kötelező. Az óradíj nem kötelező – ha nem adja meg, a patikák „telefonos egyeztetés szerint” felirattal látják.</p></div></div>'+
+    '<div class="split"><div class="card"><form class="form" data-form="savePm" novalidate><div class="fgrid">'+
+    '<div class="field"><label class="lab" for="mn">Név <span class="req">*</span></label><input type="text" id="mn" name="name" required value="'+esc(me.name)+'"></div>'+
+    '<div class="field"><label class="lab" for="mp">Kapcsolattartó telefonszám <span class="req">*</span></label><input type="tel" id="mp" name="phone" required value="'+esc(me.phone)+'"></div>'+
+    '<div class="field"><label class="lab" for="me">E-mail</label><input type="email" id="me" name="email" value="'+esc(me.email)+'"></div>'+
+    '<div class="field"><label class="lab" for="my">Tapasztalat (év)</label><input type="number" id="my" name="years" min="0" value="'+me.years+'"></div>'+
+    '<div class="field full"><span class="lab">Szerepek</span><label class="switch"><input type="checkbox" name="locum" '+(me.locum?'checked':'')+'>Helyettesítést vállalok</label><label class="switch"><input type="checkbox" name="openToJob" '+(me.openToJob?'checked':'')+'>Nyitott vagyok főállásra</label></div>'+
+    '<div class="field"><label class="lab" for="mr">Óradíj (Ft/óra, opcionális)</label><input type="number" id="mr" name="rate" min="0" step="100" value="'+(me.rate??"")+'" placeholder="Telefonos egyeztetés szerint"><span class="tiny muted">Csak bejelentkezett patikák látják.</span></div>'+
+    '<div class="field"><span class="lab">Foglalkoztatási forma</span><div class="seg">'+Object.entries(EMPLOY).map(([k,l])=>'<label><input type="radio" name="employ" value="'+k+'" '+(me.employ===k?'checked':'')+'>'+l+'</label>').join("")+'</div></div>'+
+    '<div class="field full"><label class="lab" for="mb">Bemutatkozás</label><textarea id="mb" name="bio">'+esc(me.bio)+'</textarea></div>'+
+    '</div><div class="err" id="profErr" role="alert"></div><div class="row"><button class="btn" type="submit">Mentés</button></div></form></div><div>'+profileCard(me, ratingOf("pharmacist","me"))+reviewList("pharmacist","me")+'</div></div>';
+}
+function reviewList(r,id){
+  const l = S.reviews.filter(x=>x.toRole===r && x.toId===id).sort((a,b)=>b.ts.localeCompare(a.ts));
+  return '<div class="card" style="margin-top:14px"><h3>Értékelések</h3>'+(l.length? '<div class="list">'+l.map(x=>'<div class="li" style="display:block"><div class="row between"><b class="small">'+esc(partyName(x.fromRole+":"+x.fromId))+'</b>'+stars(x.stars)+'</div><div class="small">'+esc(x.text)+'</div></div>').join("")+'</div>' : '<div class="empty">Még nincs értékelés.</div>')+'</div>';
+}
+
+/* ---------- nézettábla ---------- */
+const VIEWS = {
+  "guest:home":viewGuestHome, "guest:guestmap":viewGuestMap,
+  "pharmacy:dash":viewPhDash, "pharmacy:replace":viewReplace, "pharmacy:bookings":viewPhBookings, "pharmacy:locums":viewLocums,
+  "pharmacist:dash":viewPmDash, "pharmacist:area":viewArea, "pharmacist:avail":viewAvail, "pharmacist:requests":viewPmRequests, "pharmacist:card":viewCard,
+  jobs:viewJobs, sales:viewSales, ads:viewAds, top:viewTop, messages:viewMessages, profile:viewProfile
+};
+
+/* ============================================================
+   Modal, toast, bemutató
+   ============================================================ */
+function modal(html, wide){ closeModal(); const d = document.createElement("div"); d.className="modal-bg"; d.id="modal"; d.innerHTML='<div class="modal'+(wide?' wide':'')+'" role="dialog" aria-modal="true">'+html+'</div>'; d.addEventListener("click",e=>{ if(e.target===d) closeModal(); }); document.body.appendChild(d); const f = d.querySelector("input,textarea,select,button.btn"); if(f) f.focus(); }
+function closeModal(){ const m = $("#modal"); if(m) m.remove(); }
+let confirmCb = null;
+function confirmModal(title, body, okLabel, cb, danger){ confirmCb = cb; modal('<div class="mh"><h2>'+esc(title)+'</h2><button class="x" data-act="closeModal" aria-label="Bezárás">×</button></div>'+body+'<div class="mf"><button class="btn sec" data-act="closeModal">Mégse</button><button class="btn '+(danger?'danger':'')+'" data-act="confirmOk">'+esc(okLabel)+'</button></div>'); }
+let toastT;
+function toast(msg){ let t = $("#toast"); if(!t){ t = document.createElement("div"); t.id="toast"; t.className="toast"; t.setAttribute("role","status"); document.body.appendChild(t); } t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(()=>t.hidden=true, 3200); }
+
+const TOUR = [
+  {k:"t_area", txt:"Gyógyszerészként: jelölje ki a területét a térképen (pl. kattintson Pest megyére).", role:"pharmacist", v:"area"},
+  {k:"t_avail", txt:"Adja meg, mikor ér rá: dec. 15., délután.", role:"pharmacist", v:"avail", d:"2026-12-15"},
+  {k:"t_card", txt:"Küldje el névjegyét a terület összes patikájának.", role:"pharmacist", v:"card"},
+  {k:"t_need", txt:"Váltson gyógyszertárra, és rögzítsen igényt dec. 15-re – látja a teljes és részleges egyezéseket.", role:"pharmacy", v:"replace", d:"2026-12-15"},
+  {k:"t_req", txt:"Küldjön foglalási kérést Dr. Kovács Eszternek.", role:"pharmacy", v:"replace", d:"2026-12-15"},
+  {k:"t_accept", txt:"Váltson vissza gyógyszerészre, és fogadja el a kérést.", role:"pharmacist", v:"requests"},
+  {k:"t_rate", txt:"Gyógyszertárként értékelje egy teljesített helyettesítést.", role:"pharmacy", v:"bookings", tab:"past"},
+  {k:"t_sale", txt:"Adjon fel eladási hirdetést a patikáról.", role:"pharmacy", v:"sales", saleTab:"new"},
+  {k:"t_job", txt:"Gyógyszerészként jelentkezzen egy főállásra.", role:"pharmacist", v:"jobs"},
+  {k:"t_ad", txt:"Böngéssze az apróhirdetéseket – vendégként is elérhetők.", role:null, v:"ads"}
+];
+function tourPanel(){
+  const done = TOUR.filter(t=>S.tour[t.k]).length;
+  return '<aside class="tour'+(U.tourOpen?'':' closed')+'" aria-label="Bemutató lépései"><div class="th" data-act="tourToggle" role="button" tabindex="0" aria-expanded="'+U.tourOpen+'"><b>Bemutató lépései</b><span class="small">'+done+'/'+TOUR.length+' '+(U.tourOpen?'▾':'▴')+'</span></div>'+
+    (U.tourOpen? '<div class="tb"><ol>'+TOUR.map((t,i)=>'<li class="'+(S.tour[t.k]?'done':'')+'"><button data-act="tourGo" data-i="'+i+'">'+esc(t.txt)+'</button></li>').join("")+'</ol><div class="row between" style="margin-top:8px"><span class="tiny muted">A lépések bármilyen sorrendben kipróbálhatók.</span><button class="btn ghost sm" data-act="reset">'+ic("reset",14)+' Alaphelyzet</button></div></div>' : '')+'</aside>';
+}
+
+/* ============================================================
+   Eseménykezelés
+   ============================================================ */
+const ACT = {
+  login(d){ S.session.role = d.role; U.notifOpen=false; U.bookTab = d.role==="pharmacist"?"pending":"upcoming"; save(); go("dash"); },
+  logout(){ S.session.role = "guest"; U.notifOpen=false; save(); go("home"); },
+  switchRole(){ S.session.role = role()==="pharmacy" ? "pharmacist" : "pharmacy"; U.notifOpen=false; U.bookTab = role()==="pharmacist"?"pending":"upcoming"; save(); toast("Szerep: "+(role()==="pharmacy"?"Gyógyszertár – "+MYPH().name:"Gyógyszerész – "+ME().name)); go(view()==="dash"?"dash":view()); },
+  needLogin(){ closeModal(); modal('<div class="mh"><h2>Belépés szükséges</h2><button class="x" data-act="closeModal" aria-label="Bezárás">×</button></div><p>A kapcsolatfelvételhez lépjen be. A demóban jelszó nem kell.</p><div class="mf"><button class="btn sec" data-act="login" data-role="pharmacist">Gyógyszerészként</button><button class="btn" data-act="login" data-role="pharmacy">Gyógyszertárként</button></div>'); },
+  reset(d,el,e){ e.preventDefault(); confirmModal("Demó alaphelyzetbe","<p>Minden módosítás törlődik, és a demó a kiinduló mintaadatokkal indul újra.</p>","Alaphelyzet",()=>{ try{localStorage.removeItem(LS_KEY);}catch(x){} S = seed(); Object.assign(U,{selDate:null,selNeed:null,availDate:null,editSale:null,msgThread:null}); save(); closeModal(); go("home"); toast("A demó alaphelyzetbe állt."); }); },
+  toggleNotif(){ U.notifOpen = !U.notifOpen; render(); },
+  readAll(){ S.notifs.filter(n=>n.to===meKey()).forEach(n=>n.read=true); save(); render(); },
+  openNotif(d){ const n = S.notifs.find(x=>x.id===d.id); n.read = true; U.notifOpen=false; U.bookTab = role()==="pharmacist"?"pending":"upcoming"; save(); go(n.link||"dash"); },
+  closeModal(){ closeModal(); },
+  confirmOk(){ const cb = confirmCb; confirmCb=null; closeModal(); if(cb) cb(); },
+  month(d){ if(d.m){ U[d.k] = d.m; render(); } },
+  pickDay(d){ U.selDate = d.d; const ns = S.needs.filter(n=>n.pharmacyId==="ph1" && n.date===d.d); U.selNeed = ns.length ? ns[0].id : null; render(); },
+  selNeed(d){ U.selNeed = d.id; render(); },
+  openNeed(d){ const n = need(d.id); U.selDate = n.date; U.selNeed = n.id; U.month = n.date.slice(0,7); },
+  delNeed(d){ S.needs = S.needs.filter(n=>n.id!==d.id); U.selNeed=null; save(); render(); },
+  sendReq(d){ sendRequest(d.n, d.p); },
+  withdraw(d){ withdrawRequest(d.id); },
+  simAccept(d){ respondRequest(d.id, true); },
+  simDecline(d){ respondRequest(d.id, false); },
+  accept(d){ respondRequest(d.id, true); },
+  decline(d){ respondRequest(d.id, false); },
+  cancelBooking(d){ cancelBooking(d.id); },
+  bookTab(d){ U.bookTab = d.k; render(); },
+  rate(d){
+    const b = S.bookings.find(x=>x.id===d.id); const target = role()==="pharmacy" ? pm(b.pharmacistId).name : ph(b.pharmacyId).name;
+    modal('<div class="mh"><div><h2>Értékelés</h2><div class="muted small">'+esc(target)+' · '+esc(fmtDate(b.date))+'</div></div><button class="x" data-act="closeModal" aria-label="Bezárás">×</button></div><form class="form" data-form="saveRating" data-id="'+b.id+'"><div class="field"><span class="lab">Csillagok</span><div class="seg">'+[1,2,3,4,5].map(n=>'<label><input type="radio" name="stars" value="'+n+'" '+(n===5?'checked':'')+'>'+n+' ★</label>').join("")+'</div></div><div class="field"><label class="lab" for="rt">Vélemény</label><textarea id="rt" name="text" placeholder="Pontosság, szakmai munka, együttműködés…"></textarea></div><div class="mf"><button class="btn sec" type="button" data-act="closeModal">Mégse</button><button class="btn" type="submit">Értékelés mentése</button></div></form>');
+  },
+  profile(d){
+    const p = pm(d.id); const r = ratingOf("pharmacist",p.id);
+    const mini = ["2026-12","2027-01"].map(m=>'<h4 style="margin-top:12px">'+m.slice(0,4)+'. '+MONTHS[Number(m.slice(5))-1]+'</h4>'+calendar(m,{act:"noop",html:ds=>{ const a=S.avail[p.id][ds]; const b=bookedOn(p.id,ds); return b?'<span class="chip c-book">foglalt</span>':a?'<span class="chip c-av">'+SLOTS[a.type].short+'</span>':''; }},null)).join("");
+    modal('<div class="mh"><div class="row"><span class="avatar lg">'+initials(p.name)+'</span><div><h2 style="margin:0">'+esc(p.name)+'</h2><div class="small">'+stars(r.avg,r.n)+' · '+pointsOf(p)+' pont · '+p.years+' év</div></div></div><button class="x" data-act="closeModal" aria-label="Bezárás">×</button></div><p>'+esc(p.bio)+'</p><dl class="kv"><dt>Telefon</dt><dd>'+esc(p.phone)+'</dd><dt>Terület</dt><dd>'+esc(areaSummary(p.area))+'</dd><dt>Óradíj</dt><dd>'+rateHtml(p,true)+'</dd><dt>Forma</dt><dd>'+EMPLOY[p.employ]+'</dd></dl><div style="font-size:.85em">'+mini+'</div>', true);
+  },
+  noop(){},
+  pickAvail(d){ U.availDate = d.d; render(); },
+  availClose(){ U.availDate = null; render(); },
+  mapCounty(d){
+    const me = ME(); if(me.area[d.c]) delete me.area[d.c]; else me.area[d.c] = [];
+    if(Object.keys(me.area).length) markTour("t_area"); save(); render();
+  },
+  areaAll(d){ ME().area[d.c] = []; save(); render(); },
+  areaCity(d){ const l = ME().area[d.c]; const i = l.indexOf(d.x); if(i>=0) l.splice(i,1); else l.push(d.x); save(); render(); },
+  sendCard(){
+    const me = ME(); const reach = partnerReach(me.area);
+    confirmModal("Névjegy küldése", '<p>A névjegye <b>'+reach.reg+'</b> regisztrált patikához érkezik meg értesítésként, és kb. <b>'+reach.hph+'</b> Hungaropharma-partnerpatika e-mailben kapja meg (akkor is, ha nincs regisztrálva).</p>'+profileCard(me, ratingOf("pharmacist","me")), "Küldés", ()=>{
+      me.cardSentAt = nowTs(); S.pharmacies.filter(p=>inArea(me.area,p)).forEach(p=>notify("pharmacy:"+p.id, "Névjegy érkezett: "+me.name+" helyettesítést vállal a környéken.", "locums"));
+      markTour("t_card"); save(); toast("Névjegy elküldve "+(reach.reg+reach.hph)+" patikának."); render(); });
+  },
+  apply(d){ const j = S.jobs.find(x=>x.id===d.id); if(!j.applicants.includes("me")) j.applicants.push("me"); notify("pharmacy:"+j.pharmacyId, "Új jelentkező: "+ME().name+" – "+j.title, "jobs"); markTour("t_job"); save(); toast("Jelentkezését elküldtük: "+ph(j.pharmacyId).name); render(); },
+  jobTab(d){ U.jobTab = d.k; render(); },
+  delJob(d){ S.jobs = S.jobs.filter(j=>j.id!==d.id); save(); render(); },
+  saleTab(d){ U.saleTab = d.k; if(d.k!=="new") U.editSale=null; render(); },
+  editSale(d){ U.editSale = d.id; U.saleTab = "new"; render(); },
+  saleDetail(d){ saleDetail(S.sales.find(s=>s.id===d.id)); },
+  saleInquire(d){ const s = S.sales.find(x=>x.id===d.id); closeModal(); openNewMsg("pharmacy:"+s.owner, "Érdeklődés: "+s.title, s.anonymous ? "Anonim hirdetés – a platform továbbítja az üzenetét." : ""); },
+  saveSearch(){ toast("Keresés elmentve – új találatnál értesítést küldünk (demó)."); },
+  adCat(d){ U.adCat = d.k; markTour("t_ad"); render(); },
+  adDeal(d){ const a = S.ads.find(x=>x.id===d.id); a.deals++; save(); toast("Sikeres ügylet rögzítve."); render(); },
+  newAd(){ modal('<div class="mh"><h2>Apróhirdetés feladása</h2><button class="x" data-act="closeModal" aria-label="Bezárás">×</button></div><form class="form" data-form="addAd"><div class="fgrid"><div class="field"><label class="lab" for="ac">Kategória</label><select id="ac" name="cat">'+Object.entries(AD_CATS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join("")+'</select></div><div class="field"><span class="lab">Típus</span><div class="seg"><label><input type="radio" name="kind" value="Kínál" checked>Kínál</label><label><input type="radio" name="kind" value="Keres">Keres</label></div></div><div class="field full"><label class="lab" for="at2">Cím <span class="req">*</span></label><input id="at2" type="text" name="title" required></div><div class="field full"><label class="lab" for="ad">Leírás <span class="req">*</span></label><textarea id="ad" name="desc" required></textarea></div><div class="field"><label class="lab" for="apr">Ár (Ft, opcionális)</label><input id="apr" type="number" name="price" min="0"></div>'+placeFields("a", role()==="pharmacy"?MYPH():{county:"Budapest",district:"XI."})+'<div class="field"><label class="lab" for="aph">Telefonszám <span class="req">*</span></label><input id="aph" type="tel" name="phone" required value="'+esc(partyPhone(meKey()))+'"></div></div><div class="mf"><button class="btn sec" type="button" data-act="closeModal">Mégse</button><button class="btn" type="submit">Közzététel</button></div></form>'); },
+  topSortNoop(){},
+  newMsg(d){ openNewMsg(d.to, d.subj||"Kapcsolatfelvétel"); },
+  openThread(d){ U.msgThread = d.id; render(); },
+  tourToggle(){ U.tourOpen = !U.tourOpen; render(); },
+  tourGo(d){
+    const t = TOUR[d.i];
+    if(t.role && role()!==t.role){ S.session.role = t.role; U.bookTab = t.role==="pharmacist"?"pending":"upcoming"; save(); toast("Szerepváltás: "+(t.role==="pharmacy"?"gyógyszertár":"gyógyszerész")); }
+    if(t.d){ if(t.v==="replace"){ U.selDate=t.d; U.month=t.d.slice(0,7); const ns=S.needs.filter(n=>n.pharmacyId==="ph1"&&n.date===t.d); U.selNeed=ns.length?ns[0].id:null; } else { U.availDate=t.d; U.availMonth=t.d.slice(0,7); } }
+    if(t.tab) U.bookTab = t.tab; if(t.saleTab){ U.saleTab=t.saleTab; U.editSale=null; }
+    if(t.k==="t_ad") markTour("t_ad");
+    go(t.v);
+  }
+};
+function openNewMsg(to, subj, note){
+  modal('<div class="mh"><div><h2>Üzenet</h2><div class="muted small">Címzett: '+esc(partyName(to))+'</div></div><button class="x" data-act="closeModal" aria-label="Bezárás">×</button></div>'+(note?'<div class="note" style="margin-bottom:10px">'+esc(note)+'</div>':'')+'<form class="form" data-form="newMsg" data-to="'+esc(to)+'"><div class="field"><label class="lab" for="ms">Tárgy</label><input id="ms" type="text" name="subject" value="'+esc(subj)+'"></div><div class="field"><label class="lab" for="mt">Üzenet</label><textarea id="mt" name="text" required></textarea></div><div class="mf"><button class="btn sec" type="button" data-act="closeModal">Mégse</button><button class="btn" type="submit">Küldés</button></div></form>');
+}
+function addThread(to, subject, text){
+  const me = meKey(); let t = S.threads.find(x=>(x.a===me&&x.b===to)||(x.b===me&&x.a===to));
+  if(!t){ t = {id:uid("t"),subject,a:me,b:to,msgs:[]}; S.threads.push(t); }
+  t.msgs.push({from:me,text,ts:nowTs()}); t.unreadFor = to; return t;
+}
+
+const FORMS = {
+  addNeed(f){
+    const type = f.get("type"); const from = tnum(f.get("from")), to = tnum(f.get("to"));
+    if((from==null) !== (to==null)) return toast("Adja meg a kezdést és a befejezést is, vagy hagyja üresen mindkettőt.");
+    if(from!=null && to<=from && type!=="UG") return toast("A befejezés legyen a kezdés után.");
+    const n = {id:uid("n"),pharmacyId:"ph1",date:U.selDate,type}; if(from!=null){ n.from=from; n.to = type==="UG" && to<=from ? to+24 : to; }
+    S.needs.push(n); U.selNeed = n.id; if(U.selDate==="2026-12-15") markTour("t_need"); else markTour("t_need"); save(); render();
+  },
+  setAvail(f){
+    const type = f.get("type"); const ds = U.availDate;
+    if(!type){ delete S.avail.me[ds]; save(); toast("Elérhetőség törölve."); return render(); }
+    const from = tnum(f.get("from")), to = tnum(f.get("to")); const a = {type};
+    if((from==null) !== (to==null)) return toast("Adja meg mindkét időpontot, vagy hagyja üresen mindkettőt.");
+    if(from!=null){ a.from = from; a.to = (type==="UG" && to<=from) ? to+24 : to; if(a.to<=a.from) return toast("Az idősáv vége legyen a kezdete után."); }
+    S.avail.me[ds] = a; markTour("t_avail"); save(); toast("Elérhetőség mentve: "+fmtShort(ds)+", "+SLOTS[type].label.toLowerCase()); render();
+  },
+  bulkAvail(f){
+    const dows = f.getAll("dow").map(Number); const type = f.get("type"); const a = f.get("from"), b = f.get("to");
+    if(!dows.length) return toast("Válasszon legalább egy napot."); if(!a||!b||b<a) return toast("Adjon meg érvényes időszakot.");
+    let n = 0; for(let d=a; d<=b; d=addDays(d,1)){ if(dows.includes(parse(d).getDay()) && d>=TODAY){ S.avail.me[d] = {type}; n++; } }
+    markTour("t_avail"); save(); toast(n+" nap kitöltve."); render();
+  },
+  broadcast(f){
+    const text = f.get("text").trim(); if(!text) return; const me = ME();
+    const targets = S.pharmacies.filter(p=>inArea(me.area,p)); targets.forEach(p=>addThread("pharmacy:"+p.id, "Szabad időpontok", text));
+    save(); toast("Üzenet elküldve "+targets.length+" patikának."); render();
+  },
+  saveRating(f, form){
+    const b = S.bookings.find(x=>x.id===form.dataset.id);
+    const fromRole = role(), fromId = fromRole==="pharmacy" ? "ph1" : "me";
+    const toRole = fromRole==="pharmacy" ? "pharmacist" : "pharmacy", toId = toRole==="pharmacist" ? b.pharmacistId : b.pharmacyId;
+    S.reviews.push({id:uid("rv"),bookingId:b.id,fromRole,fromId,toRole,toId,stars:Number(f.get("stars")),text:f.get("text")||"",ts:nowTs()});
+    notify(toRole+":"+toId, partyName(fromRole+":"+fromId)+" értékelte a(z) "+fmtShort(b.date)+" helyettesítést.", "profile");
+    if(fromRole==="pharmacy") markTour("t_rate"); save(); closeModal(); toast("Értékelés mentve."); render();
+  },
+  addJob(f){
+    const j = {id:uid("j"),pharmacyId:"ph1",title:f.get("title"),county:f.get("county"),district:f.get("district")||"",city:f.get("city")||"",hours:Number(f.get("hours")),salary:f.get("salary").trim(),start:f.get("start"),desc:f.get("desc").trim(),created:TODAY,applicants:[]};
+    if(!j.desc) return toast("A leírás kötelező.");
+    S.jobs.unshift(j); S.pharmacists.filter(p=>p.openToJob).forEach(p=>notify("pharmacist:"+p.id,"Új állás: "+j.title+" – "+placeStr(j),"jobs"));
+    U.jobTab="browse"; save(); toast("Álláshirdetés közzétéve."); render();
+  },
+  saveSale(f, form, submitter){
+    const mode = submitter && submitter.value || "publish"; const err = [];
+    const g = k => (f.get(k)||"").toString().trim();
+    if(!g("title")) err.push("a cím"); if(!g("revenue")) err.push("a nettó havi árbevétel"); if(!g("desc")) err.push("a leírás");
+    if(!g("contactName")) err.push("a kapcsolattartó neve"); if(!g("phone")) err.push("a telefonszám"); if(!g("email")) err.push("az e-mail-cím"); if(!g("expires")) err.push("a lejárat");
+    if(f.get("county")==="Budapest" && !g("district")) err.push("a kerület");
+    if(mode==="publish" && !f.get("aszf")) err.push("az ÁSZF elfogadása");
+    if(err.length && mode==="publish"){ $("#saleErr").textContent = "Hiányzó kötelező adat: "+err.join(", ")+"."; return; }
+    if(!g("title")){ $("#saleErr").textContent = "Piszkozathoz legalább a cím szükséges."; return; }
+    const prev = U.editSale ? S.sales.find(s=>s.id===U.editSale) : null;
+    const s = Object.assign(prev || {id:uid("s"),owner:"ph1",created:TODAY}, {
+      title:g("title"),kind:g("kind"),phType:g("phType"),expires:g("expires"),county:g("county"),city:g("city"),district:g("district"),zip:g("zip"),street:g("street"),
+      showExact:!!f.get("showExact"),countyOnly:!!f.get("countyOnly"),sqm:Number(g("sqm"))||null,staff:Number(g("staff"))||null,hours:g("hours"),
+      revenue:Number(g("revenue"))||0,price:(f.get("negotiable")||!g("price"))?null:Number(g("price")),negotiable:!!f.get("negotiable")||!g("price"),
+      property:g("property")||"berelt",rent:Number(g("rent"))||null,propSqm:Number(g("propSqm"))||null,flat:!!f.get("flat"),handover:g("handover"),desc:g("desc"),
+      contactName:g("contactName"),phone:g("phone"),email:g("email"),notifEmail:g("notifEmail"),anonymous:!!f.get("anonymous"),
+      images:(prev&&prev.images)||Number(form.dataset.images||0),status: mode==="publish" ? "aktív" : "piszkozat"
+    });
+    if(!prev) S.sales.unshift(s);
+    if(mode==="publish") markTour("t_sale");
+    U.editSale = null; U.saleTab = "mine"; save(); toast(mode==="publish" ? "Hirdetés közzétéve." : "Piszkozat mentve."); render();
+  },
+  addAd(f){
+    const a = {id:uid("a"),owner:meKey(),cat:f.get("cat"),kind:f.get("kind"),title:f.get("title").trim(),desc:f.get("desc").trim(),price:Number(f.get("price"))||null,county:f.get("county"),district:f.get("district")||"",city:f.get("city")||"",contact:partyName(meKey()),phone:f.get("phone").trim(),created:TODAY,deals:0};
+    S.ads.unshift(a); markTour("t_ad"); save(); closeModal(); toast("Apróhirdetés közzétéve."); render();
+  },
+  newMsg(f, form){ const t = addThread(form.dataset.to, f.get("subject")||"Üzenet", f.get("text").trim()); U.msgThread = t.id; save(); closeModal(); toast("Üzenet elküldve."); },
+  sendMsg(f, form){ const t = S.threads.find(x=>x.id===form.dataset.id); const txt = f.get("text").trim(); if(!txt) return; t.msgs.push({from:meKey(),text:txt,ts:nowTs()}); t.unreadFor = t.a===meKey()?t.b:t.a; save(); render(); const th=$(".thread"); if(th) th.scrollTop = th.scrollHeight; },
+  savePh(f){
+    const phone = f.get("phone").trim(); if(!phone){ $("#profErr").textContent="A kapcsolattartó telefonszáma kötelező."; return; }
+    if(!f.get("name").trim() || !f.get("contact").trim()){ $("#profErr").textContent="A név és a kapcsolattartó kötelező."; return; }
+    Object.assign(MYPH(), {name:f.get("name").trim(),type:f.get("type"),address:f.get("address").trim(),contact:f.get("contact").trim(),phone,email:f.get("email").trim(),notifEmail:f.get("notifEmail").trim()});
+    save(); toast("Adatok mentve."); render();
+  },
+  savePm(f){
+    const phone = f.get("phone").trim(); if(!phone){ $("#profErr").textContent="A kapcsolattartó telefonszám kötelező."; return; }
+    if(!f.get("name").trim()){ $("#profErr").textContent="A név kötelező."; return; }
+    const rate = f.get("rate").trim();
+    Object.assign(ME(), {name:f.get("name").trim(),phone,email:f.get("email").trim(),years:Number(f.get("years"))||0,locum:!!f.get("locum"),openToJob:!!f.get("openToJob"),rate: rate===""?null:Number(rate),employ:f.get("employ"),bio:f.get("bio").trim()});
+    save(); toast("Profil mentve."); render();
+  }
+};
+const CHANGE = {
+  mobnav(el){ go(el.value); },
+  filt(el){ U.filt[el.dataset.k] = el.type==="checkbox" ? el.checked : el.value; render(); },
+  saleFilt(el){ U.saleFilt[el.dataset.k] = el.value; render(); },
+  topSort(el){ U.topSort = el.value; render(); },
+  topCounty(el){ U.topCounty = el.value; render(); },
+  adKind(el){ U.adKind = el.value; render(); },
+  toggleLocum(el){ ME().locum = el.checked; save(); toast(el.checked?"Helyettesítés aktív – a patikák látják a naptárát.":"Helyettesítés szünetel – a patikák nem látják."); render(); },
+  toggleJob(el){ ME().openToJob = el.checked; save(); toast(el.checked?"Megjelenik a patikák jelöltkeresőjében.":"Nem jelenik meg a jelöltkeresőben."); render(); },
+  countySel(el){ const w = document.getElementById(el.dataset.pfx+"cityWrap"); if(w) w.innerHTML = cityField(el.dataset.pfx, el.value, ""); },
+  calcYear(el){ const y = $("#syr"); if(y) y.value = el.value ? mft(Number(el.value)*12) : ""; },
+  propSel(el){ const form = el.form; form.querySelectorAll("[data-prop]").forEach(x=>x.hidden = x.dataset.prop!==el.value); },
+  imgCount(el){ const n = Math.min(10, el.files.length); el.form.dataset.images = n; $("#imgcnt").textContent = n ? n+" kép kiválasztva"+(el.files.length>10?" (max. 10)":"") : "Nincs kiválasztott kép"; }
+};
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-act]");
+  if(U.notifOpen && !e.target.closest(".notifs") && !(t && t.dataset.act==="toggleNotif")){ U.notifOpen=false; render(); return; }
+  if(!t) return;
+  const fn = ACT[t.dataset.act]; if(!fn) return;
+  if(t.tagName==="A" && t.getAttribute("href")==="#") e.preventDefault();
+  fn(t.dataset, t, e);
+});
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape"){ if($("#modal")) closeModal(); else if(U.notifOpen){ U.notifOpen=false; render(); } }
+  const t = e.target.closest && e.target.closest('[role="button"][data-act]');
+  if(t && (e.key==="Enter" || e.key===" ")){ e.preventDefault(); const fn = ACT[t.dataset.act]; if(fn) fn(t.dataset, t, e); }
+});
+document.addEventListener("submit", e=>{
+  const form = e.target.closest("[data-form]"); if(!form) return; e.preventDefault();
+  const fn = FORMS[form.dataset.form]; if(fn) fn(new FormData(form), form, e.submitter);
+});
+document.addEventListener("change", e=>{ const el = e.target.closest("[data-change]"); if(el && CHANGE[el.dataset.change]) CHANGE[el.dataset.change](el); });
+function afterRender(v){ const m = $("#main"); if(m && afterRender.last!==v){ window.scrollTo(0,0); } afterRender.last = v; }
+window.addEventListener("hashchange", ()=>{ U.notifOpen=false; render(); });
+render();
+</script>
+</body>
+</html>
