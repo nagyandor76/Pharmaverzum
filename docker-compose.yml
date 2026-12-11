@@ -1,0 +1,58 @@
+# Helyi fejlesztés Dockerrel:   docker compose up --build
+# Demóadat betöltése:           docker compose --profile demo run --rm seed
+# Web: http://localhost:3000   API: http://localhost:8080/api/health
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pharmaverzum
+      TZ: Europe/Budapest
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pharmaverzum"]
+      interval: 2s
+      retries: 30
+
+  migrate:
+    image: ghcr.io/amacneil/dbmate:2.39.0
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/pharmaverzum?sslmode=disable
+      DBMATE_NO_DUMP_SCHEMA: "true"
+    volumes: [./db/migrations:/db/migrations:ro]
+    command: ["--migrations-dir", "/db/migrations", "up"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  seed:
+    profiles: [demo]
+    image: postgres:17-alpine
+    environment:
+      PGPASSWORD: postgres
+    volumes: [./db/seed:/seed:ro]
+    command: ["psql", "-h", "db", "-U", "postgres", "-d", "pharmaverzum", "-v", "ON_ERROR_STOP=1", "-f", "/seed/demo.sql"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/pharmaverzum?sslmode=disable
+      PORT: "8080"
+    ports: ["8080:8080"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build: { context: ./frontend }
+    environment:
+      API_INTERNAL_URL: http://api:8080
+      PUBLIC_SITE_URL: http://localhost:3000
+      PORT: "3000"
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:

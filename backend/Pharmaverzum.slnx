@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Pharmaverzum.Api/Pharmaverzum.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Pharmaverzum.Api.Tests/Pharmaverzum.Api.Tests.csproj" />
+  </Folder>
+</Solution>

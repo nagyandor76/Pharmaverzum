@@ -1,0 +1,3 @@
+# Ideiglenes, felhasználónév-alapú belépés
+
+A Pharmaverzum később egy nagyobb Hungaropharma-rendszerbe kerül, amely az azonosítást adja majd, ezért most nem építünk saját regisztrációt és jelszókezelést. Önregisztráció sincs: a felhasználóneveket mi adjuk ki (seed / SQL), így egy patikát sem tud idegen „elfoglalni”. A belépési gomb (gyógyszerész / gyógyszertár) dönti el a belépési módot, a felugró ablakban csak egy felhasználónevet kell megadni, amely a közös szereplőtáblán (`party`) az egész rendszerben egyedi; ha létezik, és a szereplő típusa egyezik a gombbal, a backend HttpOnly cookie-s munkamenetet nyit. Ez szándékosan nem biztonságos, és az azonosítás egyetlen cserélhető réteg mögött van, hogy az integrációkor csak ezt kelljen kicserélni.
