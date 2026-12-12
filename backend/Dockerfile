@@ -9,11 +9,14 @@ RUN dotnet publish backend/src/Pharmaverzum.Api/Pharmaverzum.Api.csproj -c Relea
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client && rm -rf /var/lib/apt/lists/*
 # dbmate a migrációkhoz (Railway pre-deploy parancs: dbmate up)
 ADD --chmod=755 https://github.com/amacneil/dbmate/releases/download/v2.39.0/dbmate-linux-amd64 /usr/local/bin/dbmate
 COPY db/migrations /app/db/migrations
+COPY db/seed /app/db/seed
 COPY --from=build /app .
+COPY --chmod=755 backend/entrypoint.sh /app/entrypoint.sh
 ENV DBMATE_MIGRATIONS_DIR=/app/db/migrations \
     DBMATE_NO_DUMP_SCHEMA=true
 # A Railway a PORT változóban adja meg a portot.
-CMD ASPNETCORE_URLS=http://+:${PORT:-8080} dotnet Pharmaverzum.Api.dll
+CMD ["/app/entrypoint.sh"]
