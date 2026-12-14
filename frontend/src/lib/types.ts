@@ -52,7 +52,8 @@ export type LocumDetail = { card: LocumCard; bio: string | null; reviews: Review
 export type PharmacistProfile = {
   id: number; username: string; displayName: string; phone: string; email: string; notificationEmail: string | null;
   bio: string | null; yearsOfExperience: number | null; isLocum: boolean; isOpenToJob: boolean; isPrivate: boolean;
-  hourlyRateHuf: number | null; employmentForm: string | null;
+  hourlyRateHuf: number | null; employmentForm: string | null; qualification: Qualification;
+  jobShowExperience: Visibility; jobShowBio: Visibility; jobShowArea: Visibility; jobShowPhone: Visibility; jobShowEmail: Visibility;
 };
 export type PharmacyProfile = {
   id: number; username: string; displayName: string; phone: string | null; email: string | null; notificationEmail: string | null;
@@ -65,3 +66,33 @@ export type Thread = { id: number; counterpartId: number; counterpartName: strin
 export type Message = { id: number; sender: Mode; mine: boolean; body: string; aboutBookingId: number | null; createdAt: string };
 export type Notification = { id: number; kind: string; text: string; linkPath: string | null; createdAt: string; read: boolean };
 export type Notifications = { unread: number; items: Notification[] };
+
+// ---------------- Hirdetések nyilvános nézete
+export type Qualification = "pharmacist" | "assistant";
+/** Álláskereső mezőjének láthatósága: mindenki / csak belépettek / senki. */
+export type Visibility = "public" | "members" | "hidden";
+
+export type JobPosting = {
+  id: number; jobTitle: string; weeklyHours: number; pharmacyName: string; place: string; salaryText: string | null;
+  startDate: string; description: string; publishedAt: string; phone: string | null; email: string | null;
+};
+export type JobSeeker = {
+  id: number; name: string; qualification: Qualification; yearsOfExperience: number | null; bio: string | null;
+  area: string | null; phone: string | null; email: string | null;
+};
+export type SaleListingCard = {
+  id: number; title: string; pharmacyType: string; place: string; netMonthlyRevenueHuf: number; askingPriceHuf: number | null;
+  propertyTenure: string | null; monthlyRentHuf: number | null; includesApartment: boolean; isAnonymous: boolean;
+  imageCount: number; publishedAt: string;
+};
+export type SaleListingDetail = {
+  card: SaleListingCard; address: string | null; floorAreaSqm: number | null; staffCount: number | null; openingHours: string | null;
+  propertyAreaSqm: number | null; handoverDate: string | null; description: string;
+  contactName: string | null; phone: string | null; email: string | null; expiresAt: string;
+};
+export type ClassifiedAd = {
+  id: number; category: string; offerKind: string; title: string; description: string; priceHuf: number | null; place: string;
+  contactName: string; successfulDeals: number; imageCount: number; publishedAt: string; phone: string | null; email: string | null;
+};
+export type ListingCounts = { jobs: number; jobSeekers: number; sales: number; ads: number };
+export type SitemapItem = { kind: "job" | "sale" | "ad"; id: number; updatedAt: string };

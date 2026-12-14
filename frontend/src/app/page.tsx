@@ -4,7 +4,7 @@ import { LoginButton } from "@/components/Shell";
 import { DotsSvg, Kpi, PageHead, Tag } from "@/components/ui";
 import { addDays, budapestToday as today, fmtDate, slotText, SLOTS } from "@/lib/format";
 import { getSession, serverApi } from "@/lib/server-api";
-import type { BookingItem, CountyCount, PharmacistCalendar, PharmacyCalendar, Session } from "@/lib/types";
+import type { BookingItem, CountyCount, ListingCounts, PharmacistCalendar, PharmacyCalendar, Session } from "@/lib/types";
 
 export default async function Home() {
   const session = await getSession();
@@ -13,7 +13,11 @@ export default async function Home() {
 }
 
 async function GuestHome() {
-  const map = (await serverApi<CountyCount[]>("/api/public/locum-map")) ?? [];
+  const [mapRows, counts] = await Promise.all([
+    serverApi<CountyCount[]>("/api/public/locum-map"),
+    serverApi<ListingCounts>("/api/public/listing-counts"),
+  ]);
+  const map = mapRows ?? [];
   const counties = map.filter((c) => c.locums > 0).length;
   return (
     <>
@@ -26,22 +30,24 @@ async function GuestHome() {
         </p>
         <div className="rolecards">
           <div className="rolecard">
-            <h3><Icon name="shop" /> Gyógyszertáraknak</h3>
-            <ul>
-              <li>Helyettes keresése naptárból, a környék szabad gyógyszerészei között</li>
-              <li>Foglalási kérés egy kattintással, visszaigazolás e-mailben</li>
-              <li>Értékelések és toplista a megbízható helyettesekhez</li>
-            </ul>
-            <LoginButton mode="pharmacy">Belépés gyógyszertárként</LoginButton>
-          </div>
-          <div className="rolecard">
-            <h3><Icon name="user" /> Gyógyszerészeknek</h3>
+            <div className="role-ic"><Icon name="medic" size={48} /></div>
+            <h3>Gyógyszerészeknek</h3>
             <ul>
               <li>Terület kijelölése térképen, szabad idő a naptárban</li>
               <li>Foglalási kérések elfogadása vagy elutasítása</li>
               <li>Pontok és értékelések a toplistán</li>
             </ul>
             <LoginButton mode="pharmacist">Belépés gyógyszerészként</LoginButton>
+          </div>
+          <div className="rolecard">
+            <div className="role-ic"><Icon name="pharmacy" size={48} /></div>
+            <h3>Gyógyszertáraknak</h3>
+            <ul>
+              <li>Helyettes keresése naptárból, a környék szabad gyógyszerészei között</li>
+              <li>Foglalási kérés egy kattintással, visszaigazolás e-mailben</li>
+              <li>Értékelések és toplista a megbízható helyettesekhez</li>
+            </ul>
+            <LoginButton mode="pharmacy">Belépés gyógyszertárként</LoginButton>
           </div>
         </div>
       </div>
@@ -53,17 +59,17 @@ async function GuestHome() {
         </div>
         <div className="card">
           <h3><Icon name="brief" /> Állások</h3>
-          <p className="muted small">Főállású gyógyszerészi állások. Hamarosan.</p>
+          <p className="muted small">{counts?.jobs ?? 0} aktív álláshirdetés, főállású gyógyszerészi munkahelyek.</p>
           <Link href="/allasok">Állások</Link>
         </div>
         <div className="card">
           <h3><Icon name="shop" /> Eladó patikák</h3>
-          <p className="muted small">Eladó vagy kiadó gyógyszertárak. Hamarosan.</p>
+          <p className="muted small">{counts?.sales ?? 0} eladó gyógyszertár, névvel vagy anonim módon.</p>
           <Link href="/elado-patikak">Hirdetések</Link>
         </div>
         <div className="card">
           <h3><Icon name="tag" /> Apróhirdetések</h3>
-          <p className="muted small">Bútor, eszköz, szolgáltatás – belépés nélkül is. Hamarosan.</p>
+          <p className="muted small">{counts?.ads ?? 0} hirdetés: bútor, eszköz, szolgáltatás – belépés nélkül is böngészhető.</p>
           <Link href="/aprohirdetesek">Apróhirdetések</Link>
         </div>
       </div>

@@ -9,8 +9,11 @@ A platformon szereplő patika, és a nevében eljáró tulajdonos vagy vezető. 
 _Kerülendő_: patikus, megrendelő, patika tulajdonos (mint külön szerep)
 
 **Gyógyszerész**:
-Személy, aki helyettesítést vállal és/vagy főállást keres. A másik belépési szerep; egy profilban mindkét mód bekapcsolható. Csak gyógyszerész szerepel, szakasszisztens nem.
+Gyógyszerész vagy szakasszisztens végzettségű személy, aki helyettesítést vállal és/vagy főállást keres. A másik belépési szerep; egy profilban mindkét mód bekapcsolható.
 _Kerülendő_: szakember, patikus, vállalkozó
+
+**Végzettség**:
+A gyógyszerész szerepű személy szakmai végzettsége: gyógyszerész vagy szakasszisztens. A felület mindkettőnek ugyanúgy működik.
 
 **Helyettes**:
 Az a gyógyszerész, akinél a helyettesítés vállalása be van kapcsolva.
@@ -82,6 +85,10 @@ A gyógyszerész jogi formája helyettesítéskor: számlás (KFT vagy egyéni v
 
 **Álláshirdetés**:
 A gyógyszertár által meghirdetett főállású gyógyszerészi munkahely.
+
+**Álláskereső**:
+Az a gyógyszerész, aki jelezte, hogy nyitott főállásra. Ezzel nyilvánosan megjelenik az álláskeresők között; külön hirdetést nem ad fel.
+_Kerülendő_: jelölt (az a helyettesítési igényhez illő helyettes), álláskereső hirdetés
 
 **Jelentkezés**:
 A gyógyszerész jelentkezése egy álláshirdetésre. A gyógyszertár megtekintheti, elutasíthatja vagy felvettnek jelölheti.

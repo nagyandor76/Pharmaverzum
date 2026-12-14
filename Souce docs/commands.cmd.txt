@@ -1,1 +1,32 @@
+Ha lenne docker:
 docker compose --profile demo up --build
+
+
+Ha nincs (soronként kell futtatni a terminálban):
+
+Adatbázis:
+
+cd tools/devdb; npm install; cd ../..
+node tools/devdb/server.mjs --seed --port 54329
+
+C#:
+
+$env:DATABASE_URL = "postgresql://postgres:postgres@127.0.0.1:54329/postgres"
+dotnet run --project backend/src/Pharmaverzum.Api --urls http://127.0.0.1:5080
+
+Frontend:
+cd frontend; npm run dev
+
+
+Kipróbálás:
+C#
+http://127.0.0.1:5080/api/health
+
+Frontend-en keresztül a backend hívása:
+http://localhost:3000/api/health
+
+Maga a felület:
+http://localhost:3000/
+
+(nem jó a 127.0.0.1:3000 -el tesztelheted, milyen javascript nélkül a google kereséshez jó lesz)
+

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Npgsql;
 using Pharmaverzum.Api.Features.Auth;
+using Pharmaverzum.Api.Features.Listings;
 using Pharmaverzum.Api.Features.Messaging;
 using Pharmaverzum.Api.Features.Profiles;
 using Pharmaverzum.Api.Features.Reference;
@@ -61,6 +62,7 @@ app.MapNeedEndpoints();
 app.MapBookingEndpoints();
 app.MapLocumEndpoints();
 app.MapMessagingEndpoints();
+app.MapListingEndpoints();
 
 app.Run();
 

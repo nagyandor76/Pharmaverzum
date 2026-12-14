@@ -25,6 +25,8 @@ Cél: Railway PostgreSQL 16+, `citext` és `btree_gist` kiterjesztéssel. A sém
 | Kapcsolat                    | `connection`                                                                       |
 | Óradíj                       | `pharmacist.hourly_rate_huf`                                                       |
 | Foglalkoztatási forma        | `pharmacist.employment_form`: `invoicing` (számlás), `simplified` (egyszerűsített) |
+| Végzettség                   | `pharmacist.qualification`: `pharmacist` (gyógyszerész), `assistant` (szakasszisztens) |
+| Álláskereső                  | `pharmacist.is_open_to_job AND NOT is_private`; mezőnként `pharmacist.job_show_*`  |
 | Értékelés                    | `review`                                                                           |
 | Pont                         | `pharmacist_points` nézet                                                          |
 | Toplista                     | `toplist` nézet                                                                    |
@@ -94,6 +96,12 @@ erDiagram
         bool is_private
         int hourly_rate_huf
         text employment_form
+        text qualification
+        text job_show_experience
+        text job_show_bio
+        text job_show_area
+        text job_show_phone
+        text job_show_email
     }
     pharmacist_area {
         bigint pharmacist_id
@@ -244,7 +252,12 @@ Az időpontok helyi (budapesti) idő szerint, időzóna nélkül tárolódnak.
 ### Hirdetések
 Mindhárom hirdetéstípus állapota `draft` / `active` / `closed`. A „lejárt” nincs eltárolva: `active`, ha `expires_at < now()`, így nincs szükség ütemezett feladatra. A meghosszabbítás az `expires_at` átírása. Az eladási hirdetésnél piszkozatban csak a cím kötelező, publikáláskor a többi kötelező mezőt CHECK kényszeríti ki. `asking_price_huf IS NULL` = ár megegyezés szerint. Az éves forgalom nem tárolt (havi × 12).
 
-A SEO-barát URL (`/elado-patika/budapest-xi-szent-anna-123`) végén az azonosító áll, a szöveges rész a címből készül, nincs külön `slug` oszlop.
+Nyilvános egy hirdetés, ha `status = 'active' AND expires_at > now()`; eladási hirdetésből egyelőre csak az eladó (`listing_kind = 'sale'`), a kiadó nem jelenik meg. A hirdetés saját oldala az azonosítóval címezhető (`/allasok/12`, `/elado-patikak/5`, `/aprohirdetesek/7`), nincs külön `slug` oszlop.
+
+A kapcsolattartó neve mindenkinek látszik, a telefonszám és az e-mail cím csak belépett felhasználónak: vendégnek az API el sem küldi. Anonim eladási hirdetésnél se név, se elérhetőség, se pontos cím nem jelenik meg.
+
+### Álláskereső
+Nem hirdetés, hanem a gyógyszerész `is_open_to_job` jelzése (privát profillal nem jelenik meg). A név mindig látszik, vendégnek rövidítve. A tapasztalat, a bemutatkozás és a terület láthatósága `public` / `members` / `hidden` (`job_show_*`); a telefonszámé és az e-mailé csak `members` / `hidden` lehet (CHECK). Az álláskeresők nem kerülnek a sitemapbe, és a nézetük `noindex`.
 
 ### Képek
 Egy `listing_image` tábla, amely pontosan egy eladási hirdetéshez vagy egy apróhirdetéshez tartozik. A fájl a Railway Bucketben van (`storage_key`), a backend szolgálja ki. Hirdetésenként egy borítókép és egyedi sorrend; a darabszám-korlát (10 / 5) alkalmazásszabály.

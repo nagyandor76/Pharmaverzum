@@ -199,6 +199,7 @@ input[readonly]{background:#f3f6f8;color:var(--muted)}
 .rolecard{background:#fff;color:var(--ink);border-radius:14px;padding:20px;border:2px solid transparent;cursor:pointer;text-align:left}
 .rolecard:hover{border-color:var(--sky)}
 .rolecard h3{font-size:1.1rem}
+.role-ic{width:72px;height:72px;border-radius:16px;background:var(--sky-3);color:var(--navy);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
 .rolecard ul{margin:8px 0 14px;padding-left:18px;color:var(--muted);font-size:.88rem}
 .feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
 .feat .card h3{display:flex;gap:8px;align-items:center}

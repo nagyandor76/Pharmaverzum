@@ -21,6 +21,31 @@ export const PHARMACY_TYPES: Record<string, string> = {
   dispensary: "Kézigyógyszertár",
 };
 
+export const JOB_TITLES: Record<string, string> = {
+  pharmacist: "Gyógyszerész",
+  head_pharmacist: "Gyógyszertár-vezető gyógyszerész",
+  deputy_head_pharmacist: "Vezető-helyettes gyógyszerész",
+};
+export const AD_CATEGORIES: Record<string, string> = {
+  furniture: "Bútor és berendezés",
+  equipment: "Eszköz és gép",
+  service: "Szolgáltatás",
+  other: "Egyéb",
+};
+export const OFFER_KINDS: Record<string, string> = { offer: "Kínál", wanted: "Keres" };
+export const TENURES: Record<string, string> = { owned: "Ingatlannal együtt", rented: "Bérelt helyiség" };
+export const QUALIFICATIONS: Record<string, string> = { pharmacist: "Gyógyszerész", assistant: "Szakasszisztens" };
+export const VISIBILITY: Record<string, string> = { public: "Mindenki", members: "Csak belépett felhasználók", hidden: "Senki" };
+
+/** Forintösszeg: "1 200 000 Ft". */
+export function ft(n: number): string {
+  return `${n.toLocaleString("hu-HU")} Ft`;
+}
+/** Millió forint egy tizedesre: "24 M Ft", "9,5 M Ft". */
+export function mft(n: number): string {
+  return `${(Math.round(n / 100000) / 10).toLocaleString("hu-HU")} M Ft`;
+}
+
 /** "2026-12-15" → Date helyi időben (nem UTC). */
 export function parseDay(d: string): Date {
   const [y, m, day] = d.slice(0, 10).split("-").map(Number);

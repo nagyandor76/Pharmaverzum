@@ -93,6 +93,10 @@ INSERT INTO pharmacist (id, bio, years_of_experience, is_locum, is_open_to_job, 
  (108, 'Dél-Buda és Fejér megye, hétvégi ügyeletet is vállalok.', 6, true, false, false, 6000, 'simplified'),
  (109, 'Pest megye északi része.', 10, true, false, false, 6400, 'invoicing');
 
+-- Végzettség és álláskereső-láthatóság (a többi az alapértelmezés)
+UPDATE pharmacist SET qualification = 'assistant' WHERE id = 109;
+UPDATE pharmacist SET job_show_phone = 'hidden' WHERE id = 104;
+
 -- ---------------------------------------------------------------- Terület
 CREATE TEMP TABLE demo_area (pharmacist_id bigint, county text, place text, district smallint) ON COMMIT DROP;
 INSERT INTO demo_area VALUES

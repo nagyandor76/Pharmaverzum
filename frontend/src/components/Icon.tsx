@@ -18,6 +18,10 @@ const I: Record<string, string> = {
   phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2C10.7 21 3 13.3 3 5a2 2 0 0 1 2-2z"/>',
   img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l6-5 4 3 3-2 5 4"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  // egészségügyi dolgozó: emberalak, a mellkasán kereszttel
+  medic: '<circle cx="12" cy="6.5" r="3.5"/><path d="M4 21c.6-4.6 3.8-7.5 8-7.5s7.4 2.9 8 7.5z"/><path d="M12 15.8v3.4M10.3 17.5h3.4"/>',
+  // gyógyszertár: épület patikakereszttel
+  pharmacy: '<path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M12 10v6M9 13h6"/><path d="M10 21v-2.5h4V21"/>',
 };
 
 export type IconName = keyof typeof I & string;

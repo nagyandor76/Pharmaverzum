@@ -10,12 +10,15 @@ public static class ProfileEndpoints
     public record PharmacistProfile(
         long Id, string Username, string DisplayName, string Phone, string Email, string? NotificationEmail,
         string? Bio, short? YearsOfExperience, bool IsLocum, bool IsOpenToJob, bool IsPrivate,
-        int? HourlyRateHuf, string? EmploymentForm);
+        int? HourlyRateHuf, string? EmploymentForm, string Qualification,
+        string JobShowExperience, string JobShowBio, string JobShowArea, string JobShowPhone, string JobShowEmail);
 
     public record PharmacistProfileUpdate(
         string DisplayName, string Phone, string Email, string? NotificationEmail,
         string? Bio, short? YearsOfExperience, bool IsLocum, bool IsOpenToJob, bool IsPrivate,
-        int? HourlyRateHuf, string? EmploymentForm);
+        int? HourlyRateHuf, string? EmploymentForm, string? Qualification = null,
+        string? JobShowExperience = null, string? JobShowBio = null, string? JobShowArea = null,
+        string? JobShowPhone = null, string? JobShowEmail = null);
 
     public record PharmacyProfile(
         long Id, string Username, string DisplayName, string? Phone, string? Email, string? NotificationEmail,
@@ -41,7 +44,8 @@ public static class ProfileEndpoints
                 """
                 SELECT p.id, pa.username::text AS username, pa.display_name, pa.phone, pa.email::text AS email,
                        pa.notification_email::text AS notification_email, p.bio, p.years_of_experience,
-                       p.is_locum, p.is_open_to_job, p.is_private, p.hourly_rate_huf, p.employment_form
+                       p.is_locum, p.is_open_to_job, p.is_private, p.hourly_rate_huf, p.employment_form, p.qualification,
+                       p.job_show_experience, p.job_show_bio, p.job_show_area, p.job_show_phone, p.job_show_email
                 FROM pharmacist p JOIN party pa ON pa.id = p.id WHERE p.id = @id
                 """, new { id = http.Party().PartyId });
         });
@@ -53,6 +57,11 @@ public static class ProfileEndpoints
             Require(!string.IsNullOrWhiteSpace(u.Email), "Az e-mail cím kötelező.");
             Require(u.HourlyRateHuf is null or > 0, "Az óradíj pozitív szám legyen, vagy hagyja üresen.");
             Require(u.EmploymentForm is null or "invoicing" or "simplified", "Ismeretlen foglalkoztatási forma.");
+            Require(u.Qualification is null or "pharmacist" or "assistant", "Ismeretlen végzettség.");
+            foreach (var v in new[] { u.JobShowExperience, u.JobShowBio, u.JobShowArea })
+                Require(v is null or "public" or "members" or "hidden", "Ismeretlen láthatósági beállítás.");
+            foreach (var v in new[] { u.JobShowPhone, u.JobShowEmail })
+                Require(v is null or "members" or "hidden", "A telefonszám és az e-mail cím nem lehet nyilvános.");
 
             var id = http.Party().PartyId;
             await using var conn = await db.OpenConnectionAsync();
@@ -67,9 +76,15 @@ public static class ProfileEndpoints
                 """
                 UPDATE pharmacist SET bio = @Bio, years_of_experience = @YearsOfExperience, is_locum = @IsLocum,
                        is_open_to_job = @IsOpenToJob, is_private = @IsPrivate, hourly_rate_huf = @HourlyRateHuf,
-                       employment_form = @EmploymentForm
+                       employment_form = @EmploymentForm, qualification = COALESCE(@Qualification, qualification),
+                       job_show_experience = COALESCE(@JobShowExperience, job_show_experience),
+                       job_show_bio = COALESCE(@JobShowBio, job_show_bio),
+                       job_show_area = COALESCE(@JobShowArea, job_show_area),
+                       job_show_phone = COALESCE(@JobShowPhone, job_show_phone),
+                       job_show_email = COALESCE(@JobShowEmail, job_show_email)
                 WHERE id = @id
-                """, new { u.Bio, u.YearsOfExperience, u.IsLocum, u.IsOpenToJob, u.IsPrivate, u.HourlyRateHuf, u.EmploymentForm, id }, tx);
+                """, new { u.Bio, u.YearsOfExperience, u.IsLocum, u.IsOpenToJob, u.IsPrivate, u.HourlyRateHuf, u.EmploymentForm,
+                       u.Qualification, u.JobShowExperience, u.JobShowBio, u.JobShowArea, u.JobShowPhone, u.JobShowEmail, id }, tx);
             await tx.CommitAsync();
             return Results.NoContent();
         });

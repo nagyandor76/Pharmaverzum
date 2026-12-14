@@ -217,7 +217,7 @@ function LoginModal({ mode, onClose }: { mode: Mode; onClose: () => void }) {
         <form onSubmit={submit} className="form">
           <div className="mh">
             <h2 id="login-title" style={{ margin: 0 }}>
-              Belépés {mode === "pharmacy" ? "gyógyszertárként" : "gyógyszerészként"}
+              {mode === "pharmacy" ? "Belépés gyógyszertárként" : "Belépés gyógyszerész / szakasszisztens számára"}
             </h2>
             <button type="button" className="btn ghost sm" onClick={onClose} aria-label="Bezárás">✕</button>
           </div>
